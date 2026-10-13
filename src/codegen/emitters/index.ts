@@ -34,6 +34,10 @@ import {
   emitNoArgsConstructorApplyAssignment,
   emitNoArgsConstructorFn,
 } from './no-args-constructor-emit.js';
+import {
+  emitRequiredArgsConstructorApplyAssignment,
+  emitRequiredArgsConstructorFn,
+} from './required-args-constructor-emit.js';
 
 function emitImports(
   classes: readonly ClassInfo[],
@@ -127,6 +131,9 @@ function emitApplyMixin(info: ClassInfo): string {
   const noArgsApply = emitNoArgsConstructorApplyAssignment(info);
   if (noArgsApply) assignments.push(noArgsApply);
 
+  const requiredArgsApply = emitRequiredArgsConstructorApplyAssignment(info);
+  if (requiredArgsApply) assignments.push(requiredArgsApply);
+
   if (assignments.length === 0) return '';
 
   return `
@@ -189,6 +196,9 @@ function emitClassCompanionBlocks(info: ClassInfo): string {
 
   const noArgsFn = emitNoArgsConstructorFn(info);
   if (noArgsFn) blocks.push(noArgsFn);
+
+  const requiredArgsFn = emitRequiredArgsConstructorFn(info);
+  if (requiredArgsFn) blocks.push(requiredArgsFn);
 
   const apply = emitApplyMixin(info);
   if (apply) blocks.push(apply);
