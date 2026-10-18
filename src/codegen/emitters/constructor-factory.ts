@@ -72,8 +72,14 @@ function hasStaticFactoryShim(info: ClassInfo, staticName: string): boolean {
  */
 export function emitFactoryFn(info: ClassInfo, spec: ConstructorFactorySpec): string {
   const fields = spec.paramFields(info);
-  const assigns = fields.map((f) => `  instance.${f.name} = ${f.name};`).join('\n');
-  const body = fields.length === 0 ? '' : `\n${assigns}`;
+  // `readonly` fields reject `instance.x = x` (TS2540), so assign through a writable view.
+  const target = fields.some((f) => f.isReadonly) ? 'writable' : 'instance';
+  const writableView =
+    target === 'writable'
+      ? `\n  const writable = instance as { -readonly [K in keyof ${info.name}]: ${info.name}[K] };`
+      : '';
+  const assigns = fields.map((f) => `  ${target}.${f.name} = ${f.name};`).join('\n');
+  const body = fields.length === 0 ? '' : `${writableView}\n${assigns}`;
 
   return `
 function ${factoryFnName(info, spec)}(${paramList(fields)}): ${info.name} {

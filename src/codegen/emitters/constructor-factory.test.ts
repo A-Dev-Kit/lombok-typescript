@@ -65,6 +65,28 @@ describe('constructor-factory', () => {
     );
   });
 
+  it('assigns directly when no parameter field is readonly', () => {
+    const info = single(`
+      @AllArgsConstructor()
+      class A { x: number; y: number; }
+    `);
+    const fn = emitFactoryFn(info, ALL_ARGS_SPEC);
+    expect(fn).toContain('  instance.x = x;');
+    expect(fn).not.toContain('writable');
+  });
+
+  it('assigns readonly fields through a writable view so the companion type-checks', () => {
+    const info = single(`
+      @AllArgsConstructor()
+      class A { readonly id: string; label: string; }
+    `);
+    const fn = emitFactoryFn(info, ALL_ARGS_SPEC);
+    expect(fn).toContain('  const writable = instance as { -readonly [K in keyof A]: A[K] };');
+    expect(fn).toContain('  writable.id = id;');
+    expect(fn).toContain('  writable.label = label;');
+    expect(fn).toContain('  return instance;');
+  });
+
   it('accepts distinct names for all three factories', () => {
     const info = single(`
       @AllArgsConstructor()

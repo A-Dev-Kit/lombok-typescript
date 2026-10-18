@@ -47,8 +47,9 @@ describe('@RequiredArgsConstructor emitter', () => {
       [
         'function User_requiredArgs(id: string, email: string): User {',
         '  const instance = Object.create(User.prototype) as User;',
-        '  instance.id = id;',
-        '  instance.email = email;',
+        '  const writable = instance as { -readonly [K in keyof User]: User[K] };',
+        '  writable.id = id;',
+        '  writable.email = email;',
         '  return instance;',
         '}',
       ].join('\n'),
