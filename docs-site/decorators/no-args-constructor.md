@@ -73,7 +73,8 @@ Use `@NoArgsConstructor({ staticName: 'create' })` for `Marker.create()`.
 - **True constructor replacement.** Not possible from a TypeScript decorator without
   class wrapping, which breaks `instanceof` identity.
 - **Java primitive zeroing.** `{ force: true }` does not assign `0`, `false`, or `null`.
-- **`@RequiredArgsConstructor`** — Phase 17, on the same static-factory pattern.
+- Need the `readonly` / `@NonNull` fields as parameters? Use
+  [`@RequiredArgsConstructor`](./required-args-constructor.md).
 
 ## Java Lombok migrants
 

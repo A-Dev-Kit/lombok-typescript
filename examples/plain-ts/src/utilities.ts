@@ -2,6 +2,8 @@ import 'reflect-metadata';
 import {
   AllArgsConstructor,
   NoArgsConstructor,
+  RequiredArgsConstructor,
+  NonNull,
   Cleanup,
   Data,
   Builder,
@@ -93,6 +95,16 @@ class Stamp {
   declare static noArgs: () => Stamp;
 }
 
+/** RequiredArgsConstructor: the factory takes only readonly / @NonNull fields without initializers. */
+@RequiredArgsConstructor()
+class Ticket {
+  readonly id!: string;
+  @NonNull title!: string;
+  notes = '';
+  // Type shim; `lombok-ts generate` installs the real body via applyAllGenerated().
+  declare static requiredArgs: (id: string, title: string) => Ticket;
+}
+
 /** Synchronized: overlapping async calls queue, so read-modify-write can't interleave. */
 class Wallet {
   balance = 100;
@@ -142,6 +154,8 @@ export async function demoPhase5Utilities() {
   const coord = Coord.of(3, 4);
   // NoArgsConstructor: Stamp.noArgs() is installed the same way.
   const stamp = Stamp.noArgs();
+  // RequiredArgsConstructor: Ticket.requiredArgs(id, title); `notes` is not a parameter.
+  const ticket = Ticket.requiredArgs('T-1', 'Fix login');
 
   return {
     status,
@@ -153,7 +167,8 @@ export async function demoPhase5Utilities() {
     boxExt,
     coord: { x: coord.x, y: coord.y, isCoord: coord instanceof Coord },
     stamp: { isStamp: stamp instanceof Stamp },
+    ticket: { id: ticket.id, title: ticket.title, isTicket: ticket instanceof Ticket },
   };
 }
 
-export { ApiClient, SignupDto, FeatureFlags, Profile, Box, Coord, Stamp };
+export { ApiClient, SignupDto, FeatureFlags, Profile, Box, Coord, Stamp, Ticket };
