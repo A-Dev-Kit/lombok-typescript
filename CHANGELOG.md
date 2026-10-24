@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-10-24
+
+### Added
+
+- **`@RequiredArgsConstructor`** (Phase 17) — codegen a static factory whose parameters are the required fields: instance fields that are `readonly` or `@NonNull`, are not optional, and have no initializer, in declaration order (Java Lombok's "final or `@NonNull`, not initialized" rule, with `readonly` standing in for `final`). Default factory name is `requiredArgs`; pass `{ staticName: 'of' }` for `Class.of(...)`. An `{ access }` option is recorded in metadata only. Like the other constructor decorators, this is a **static factory alongside the user's own constructor** built with `Object.create(Class.prototype)`, not a constructor rewrite. `@NonNull` parameters still throw on `null` / `undefined`. Mutually exclusive with `@Data` and `@Value`; may stack with `@AllArgsConstructor` and `@NoArgsConstructor` as long as every factory resolves to a different `staticName`.
+
+### Changed
+
+- The three constructor-factory emitters now share one implementation (`codegen/emitters/constructor-factory.ts`). Generated output for existing `@AllArgsConstructor` / `@NoArgsConstructor` classes is unchanged, except as noted below. Colliding `staticName`s are now detected across all three decorators.
+
+### Fixed
+
+- `@AllArgsConstructor` on a class with `readonly` fields generated `instance.field = field` assignments that failed type-checking (TS2540). Factories now assign through a writable view of the new instance whenever a parameter field is `readonly`.
+
 ## [1.10.0] - 2026-10-05
 
 ### Added
