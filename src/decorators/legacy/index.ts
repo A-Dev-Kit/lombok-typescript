@@ -84,6 +84,8 @@ import type { FlyweightOptions } from '../shared/flyweight.js';
 import { flyweightClassLegacy } from '../shared/flyweight.js';
 import type { PoolOptions } from '../shared/pool.js';
 import { poolClassLegacy } from '../shared/pool.js';
+import type { MultitonOptions } from '../shared/multiton.js';
+import { multitonClassLegacy } from '../shared/multiton.js';
 import { compositeClassLegacy } from '../shared/composite.js';
 import type { ProxyHooks } from '../shared/proxy.js';
 import { proxyClassLegacy } from '../shared/proxy.js';
@@ -400,6 +402,11 @@ export function Pool<T>(options: PoolOptions<T>): ClassDecorator {
   return defineClassDecorator((backend, target) =>
     poolClassLegacy(backend, target, options as PoolOptions),
   );
+}
+
+/** Keyed singletons with `Class.getInstance(key, ...args)` / `instances()` / `clearInstances(key?)`. */
+export function Multiton(options: MultitonOptions = {}): ClassDecorator {
+  return defineClassDecorator((backend, target) => multitonClassLegacy(backend, target, options));
 }
 
 /** Tree composite API — add, remove, traverse children. */

@@ -35,6 +35,7 @@ export const MetadataKeys = {
   FACADE: `${PREFIX}facade`,
   FLYWEIGHT: `${PREFIX}flyweight`,
   POOL: `${PREFIX}pool`,
+  MULTITON: `${PREFIX}multiton`,
   PROXY: `${PREFIX}proxy`,
   CHAIN_OF_RESPONSIBILITY: `${PREFIX}chainOfResponsibility`,
   COMMAND: `${PREFIX}command`,

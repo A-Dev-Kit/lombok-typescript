@@ -73,6 +73,7 @@ export {
   IterateOver,
   Flyweight,
   Pool,
+  Multiton,
   Composite,
   Proxy,
   Wraps,
@@ -107,6 +108,7 @@ export type {
 export { getGoFMarkerMetadata } from '../decorators/shared/markers-gof.js';
 export type { PoolOptions, Pooled } from '../decorators/shared/pool.js';
 export { PoolExhaustedError } from '../decorators/shared/pool.js';
+export type { MultitonClass, MultitonOptions } from '../decorators/shared/multiton.js';
 export type { SynchronizedOptions } from '../decorators/shared/synchronized.js';
 export { SynchronizedTimeoutError } from '../decorators/shared/synchronized.js';
 export type { CleanupOptions } from '../decorators/shared/cleanup.js';

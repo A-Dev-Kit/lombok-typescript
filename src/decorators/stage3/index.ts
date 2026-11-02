@@ -82,6 +82,8 @@ import type { FlyweightOptions } from '../shared/flyweight.js';
 import { flyweightClassStage3 } from '../shared/flyweight.js';
 import type { PoolOptions } from '../shared/pool.js';
 import { poolClassStage3 } from '../shared/pool.js';
+import type { MultitonOptions } from '../shared/multiton.js';
+import { multitonClassStage3 } from '../shared/multiton.js';
 import { compositeClassStage3 } from '../shared/composite.js';
 import type { ProxyHooks } from '../shared/proxy.js';
 import { proxyClassStage3 } from '../shared/proxy.js';
@@ -395,6 +397,13 @@ export function Flyweight(options: FlyweightOptions) {
 export function Pool<T>(options: PoolOptions<T>) {
   return defineClassDecorator((backend, value, context) =>
     poolClassStage3(backend, value, context, options as PoolOptions),
+  );
+}
+
+/** Keyed singletons with `Class.getInstance(key, ...args)` / `instances()` / `clearInstances(key?)`. */
+export function Multiton(options: MultitonOptions = {}) {
+  return defineClassDecorator((backend, value, context) =>
+    multitonClassStage3(backend, value, context, options),
   );
 }
 
