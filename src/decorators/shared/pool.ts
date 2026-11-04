@@ -1,6 +1,7 @@
 import type { Backend } from '../../core/backend.js';
 import { MetadataKeys } from '../../core/metadata-keys.js';
 import type { AnyClass } from '../../legacy/decorate.js';
+import { assertLifecycleCompatible } from './lifecycle-exclusivity.js';
 
 export interface PoolOptions<T = unknown> {
   /** Maximum number of live instances (available + leased). */
@@ -100,6 +101,7 @@ export function poolClassLegacy(
   options: PoolOptions,
 ): AnyClass {
   assertOptions(options);
+  assertLifecycleCompatible(backend, target, 'Pool', target.name || 'anonymous');
   backend.metadata.set(MetadataKeys.POOL, target, undefined, options);
   return wrapPoolClass(target, options);
 }
@@ -111,6 +113,12 @@ export function poolClassStage3(
   options: PoolOptions,
 ): AnyClass {
   assertOptions(options);
+  assertLifecycleCompatible(
+    backend,
+    context.metadata as object,
+    'Pool',
+    String(context.name ?? 'anonymous'),
+  );
   backend.metadata.set(MetadataKeys.POOL, context.metadata as object, undefined, options);
   return wrapPoolClass(value, options);
 }
