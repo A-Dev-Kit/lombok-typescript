@@ -17,6 +17,10 @@ describe('scope-guidance', () => {
     expect(recommendedInjectableScope('@Retry')).toBe('DEFAULT');
   });
 
+  it('recommends DEFAULT scope for multiton', () => {
+    expect(recommendedInjectableScope('@Multiton')).toBe('DEFAULT');
+  });
+
   it('falls back to DEFAULT for unknown decorators', () => {
     expect(recommendedInjectableScope('@Unknown')).toBe('DEFAULT');
   });
