@@ -85,6 +85,7 @@ export default defineConfig({
         items: [
           { text: '@Flyweight', link: '/decorators/flyweight' },
           { text: '@Pool', link: '/decorators/pool' },
+          { text: '@Multiton', link: '/decorators/multiton' },
           { text: '@Proxy', link: '/decorators/proxy' },
           { text: '@Composite', link: '/decorators/composite' },
           { text: '@Wraps', link: '/decorators/wraps' },

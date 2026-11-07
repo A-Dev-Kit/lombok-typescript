@@ -44,6 +44,7 @@ Runnable example: [examples/nestjs](https://github.com/A-Dev-Kit/lombok-typescri
 | `@Singleton`                | `DEFAULT`                       | One instance per Nest container               |
 | `@Memoize` / `@MemoizeNest` | `REQUEST` for per-request cache | Singleton + memoize can leak request data     |
 | `@Flyweight`                | `DEFAULT`                       | Pool is process-wide                          |
+| `@Multiton`                 | `DEFAULT`                       | Key per tenant/region, never per request      |
 | `@Retry` / `@RetryNest`     | `DEFAULT`                       | Method-level; use interceptors for HTTP retry |
 
 ## Interceptors

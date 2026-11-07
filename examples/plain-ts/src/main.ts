@@ -24,6 +24,7 @@ import {
   DataExporter,
   BufferPool,
   FileNode,
+  Regions,
   Service,
   Square,
   TreeType,
@@ -106,6 +107,11 @@ BufferPool.release(buf);
 const reused = BufferPool.acquire();
 console.info('pool reused', reused === buf, 'reset applied', reused.data.length);
 BufferPool.release(reused);
+
+// @Multiton: one instance per key; the first getInstance call's arguments win.
+const eu = Regions.getInstance('eu', 'https://eu.api.example.com');
+console.info('multiton same key', eu === Regions.getInstance('eu', 'ignored'), eu.baseUrl);
+console.info('multiton keys', [...Regions.instances().keys()]);
 
 const root = new FileNode();
 const leaf = new FileNode();
