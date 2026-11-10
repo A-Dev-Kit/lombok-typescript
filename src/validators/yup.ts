@@ -14,3 +14,4 @@ export const yupAdapter: ValidatorAdapter = {
 registerValidatorAdapter('yup', yupAdapter);
 
 export { registerValidatorAdapter, getValidatorAdapter, runValidation } from './adapter.js';
+export type { ValidatorAdapter } from './adapter.js';

@@ -14,3 +14,4 @@ export const zodAdapter: ValidatorAdapter = {
 registerValidatorAdapter('zod', zodAdapter);
 
 export { registerValidatorAdapter, getValidatorAdapter, runValidation } from './adapter.js';
+export type { ValidatorAdapter } from './adapter.js';

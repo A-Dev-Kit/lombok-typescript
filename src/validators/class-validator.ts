@@ -22,3 +22,4 @@ export const classValidatorAdapter: ValidatorAdapter = {
 registerValidatorAdapter('class-validator', classValidatorAdapter);
 
 export { registerValidatorAdapter, getValidatorAdapter, runValidation } from './adapter.js';
+export type { ValidatorAdapter } from './adapter.js';

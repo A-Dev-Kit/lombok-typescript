@@ -1,6 +1,8 @@
 import { observable } from 'mobx';
 import type { ObservableInstance } from '../decorators/shared/observable.js';
 
+export type { ObservableInstance };
+
 /**
  * Wrap a `@Observable` instance with MobX `observable()` and forward lombok
  * `subscribe` notifications to the provided effect.
