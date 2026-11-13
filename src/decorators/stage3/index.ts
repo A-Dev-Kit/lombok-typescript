@@ -1,3 +1,4 @@
+import { Deprecations, warnDeprecated } from '../../core/deprecation.js';
 import { MetadataKeys } from '../../core/metadata-keys.js';
 import {
   defineClassDecorator,
@@ -522,13 +523,13 @@ export function Validate(schema: unknown, options?: ValidateOptions) {
 const serializableClassDec = defineClassDecorator(serializableClassStage3);
 const serializableExcludeDec = defineFieldDecorator(serializableExcludeFieldStage3);
 
-export function SerializableAlias(alias: string) {
+function serializableAlias(alias: string) {
   return defineFieldDecorator((backend, context) => {
     serializableAliasFieldStage3(backend, context, alias);
   });
 }
 
-export function SerializableTransform(
+function serializableTransform(
   // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- tsup DTS rollup requires import() type here
   transform: import('../shared/serializable.js').SerializableTransform,
 ) {
@@ -537,10 +538,25 @@ export function SerializableTransform(
   });
 }
 
+/** @deprecated Use `@Serializable.Alias(...)`. Removed in 2.0. */
+export function SerializableAlias(alias: string) {
+  warnDeprecated(Deprecations.SERIALIZABLE_ALIAS);
+  return serializableAlias(alias);
+}
+
+/** @deprecated Use `@Serializable.Transform(...)`. Removed in 2.0. */
+export function SerializableTransform(
+  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- tsup DTS rollup requires import() type here
+  transform: import('../shared/serializable.js').SerializableTransform,
+) {
+  warnDeprecated(Deprecations.SERIALIZABLE_TRANSFORM);
+  return serializableTransform(transform);
+}
+
 export const Serializable = Object.assign(serializableClassDec, {
   Exclude: serializableExcludeDec,
-  Alias: SerializableAlias,
-  Transform: SerializableTransform,
+  Alias: serializableAlias,
+  Transform: serializableTransform,
 });
 
 /** Marker-only — documents an adapter between two APIs (not `ValidatorAdapter`). */

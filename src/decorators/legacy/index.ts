@@ -1,3 +1,4 @@
+import { Deprecations, warnDeprecated } from '../../core/deprecation.js';
 import { MetadataKeys } from '../../core/metadata-keys.js';
 import {
   defineClassDecorator,
@@ -525,13 +526,13 @@ export function Validate(
 const serializableClassDec = defineClassDecorator(serializableClassLegacy);
 const serializableExcludeDec = defineFieldDecorator(serializableExcludeFieldLegacy);
 
-export function SerializableAlias(alias: string): PropertyDecorator {
+function serializableAlias(alias: string): PropertyDecorator {
   return defineFieldDecorator((backend, target, key) =>
     serializableAliasFieldLegacy(backend, target, key, alias),
   );
 }
 
-export function SerializableTransform(
+function serializableTransform(
   // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- tsup DTS rollup requires import() type here
   transform: import('../shared/serializable.js').SerializableTransform,
 ): PropertyDecorator {
@@ -540,11 +541,26 @@ export function SerializableTransform(
   );
 }
 
+/** @deprecated Use `@Serializable.Alias(...)`. Removed in 2.0. */
+export function SerializableAlias(alias: string): PropertyDecorator {
+  warnDeprecated(Deprecations.SERIALIZABLE_ALIAS);
+  return serializableAlias(alias);
+}
+
+/** @deprecated Use `@Serializable.Transform(...)`. Removed in 2.0. */
+export function SerializableTransform(
+  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- tsup DTS rollup requires import() type here
+  transform: import('../shared/serializable.js').SerializableTransform,
+): PropertyDecorator {
+  warnDeprecated(Deprecations.SERIALIZABLE_TRANSFORM);
+  return serializableTransform(transform);
+}
+
 /** JSON serialization helpers — codegen emits `toJSON` / `fromJSON`. */
 export const Serializable = Object.assign(serializableClassDec, {
   Exclude: serializableExcludeDec,
-  Alias: SerializableAlias,
-  Transform: SerializableTransform,
+  Alias: serializableAlias,
+  Transform: serializableTransform,
 });
 
 /** Marker-only — documents an adapter between two APIs (not `ValidatorAdapter`). */
