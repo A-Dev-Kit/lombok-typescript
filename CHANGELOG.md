@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-15
+
+### Added
+
+- **`@Multiton`** (Phase 18) — keyed singletons ([ADR-16](https://github.com/A-Dev-Kit/lombok-typescript-planning/blob/main/adr/0016-23-vs-24-gof-patterns.md)). The decorated class gains `getInstance(key, ...ctorArgs)`, which returns the instance cached under `key` and builds it from the constructor arguments on first use. It also gains `instances()`, a snapshot `ReadonlyMap`, and `clearInstances(key?)`. The optional `{ key: (...ctorArgs) => string }` routes `new Class(...)` through the same cache. Each class has its own cache, and instances are `instanceof` the decorated class. Works on both the legacy and Stage 3 backends. Use the `MultitonClass<typeof C>` type for typed access to the statics.
+- `@Multiton` cannot be combined with `@Singleton`, `@Prototype` or `@Pool`, in either stacking order or through a superclass. Both backends throw at decoration time, and `lombok-ts generate` reports the same conflict.
+- Option and helper types used in public decorator signatures (`MemoizeOptions`, `RetryOptions`, `ProxyHooks`, `AnyClass` and others) are now exported from both `legacy` and `stage3`. The observer subpaths export `ObservableInstance`, and the validator subpaths export `ValidatorAdapter`. The `SerializableTransform` interface is exported as `SerializableTransformer`, since the name is taken by the decorator. This fixes downstream TS2742 errors when types are inferred from these signatures.
+
+### Changed
+
+- The `@nestjs/common` / `@nestjs/core` peer range is widened to `^10 || ^11 || ^12`.
+- Dependency bumps absorbed from Dependabot: all-actions group (#68, 6 bumps including CodeQL action 4.39.3 and Scorecard action 2.5.0) and all-dependencies group (#69). The rest of the workspace is upgraded to latest as well: tsup 9, vitest 5.1, NestJS 12.6, zod 4.6.7, eslint 10.16, typescript-eslint 8.74 and prettier 3.10. TypeScript stays pinned at `^6.0.3`, because typescript-eslint 8.74 still caps its peer at `<6.1`.
+
+### Deprecated
+
+These will be removed in 2.0. Each emits a one-time `DeprecationWarning`, which is silent when `NODE_ENV=production`:
+
+- `@Accessors({ fluent })` (`LOMBOK_TS_DEP001`): use `{ chain }`. Java Lombok's `fluent` means something different.
+- Top-level `@SerializableAlias(...)` (`LOMBOK_TS_DEP002`): use `@Serializable.Alias(...)`.
+- Top-level `@SerializableTransform(...)` (`LOMBOK_TS_DEP003`): use `@Serializable.Transform(...)`.
+
+### Security
+
+- `pnpm audit` goes from 13 vulnerabilities (6 high) to 0. The fixes are zod 4.6.7, `@vitest/ui` 5.1.2, eslint 10.16 (minimatch), vitepress 1.6.4 (`@vue/server-renderer`) and tsup 9 (drops postcss and nanoid). The `vite` override moves from 6.4.3 to 6.4.6 and the `esbuild` override from 0.28.1 to 0.28.2.
+
 ## [1.11.0] - 2026-10-24
 
 ### Added
