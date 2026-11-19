@@ -1,6 +1,7 @@
 import type { Backend } from '../core/backend.js';
 import type { MetadataStore } from '../core/metadata-store.js';
 import { WeakMapMetadataStore } from '../core/metadata-store.js';
+import './symbol-metadata.js';
 
 /**
  * Backend for the Stage 3 ECMAScript decorator standard (TS 5.0+).

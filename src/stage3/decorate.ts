@@ -62,6 +62,12 @@ export function defineClassDecorator(
   };
 }
 
+/*
+ * The returned decorators are generic per call site, so a logic written
+ * against `unknown` still accepts a concretely typed member such as
+ * `(sku: string) => string` without widening the member's own type.
+ */
+
 /**
  * Build a Stage 3 field decorator. The logic can return an initializer
  * transformer that receives the field's initial value and returns the value
@@ -70,11 +76,11 @@ export function defineClassDecorator(
 export function defineFieldDecorator<This = unknown, Value = unknown>(
   logic: Stage3FieldLogic<This, Value>,
 ) {
-  return function decorator(
+  return function decorator<T extends This, V extends Value>(
     _value: undefined,
-    context: ClassFieldDecoratorContext<This, Value>,
-  ): ((this: This, initialValue: Value) => Value) | void {
-    return logic(stage3Backend, context);
+    context: ClassFieldDecoratorContext<T, V>,
+  ): ((this: T, initialValue: V) => V) | void {
+    return logic(stage3Backend, context as never) as ((this: T, initialValue: V) => V) | void;
   };
 }
 
@@ -84,11 +90,12 @@ export function defineMethodDecorator<
   Args extends unknown[] = unknown[],
   Return = unknown,
 >(logic: Stage3MethodLogic<This, Args, Return>) {
-  return function decorator(
-    value: (this: This, ...args: Args) => Return,
-    context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
-  ): ((this: This, ...args: Args) => Return) | void {
-    return logic(stage3Backend, value, context);
+  return function decorator<T extends This, A extends Args, R extends Return>(
+    value: (this: T, ...args: A) => R,
+    context: ClassMethodDecoratorContext<T, (this: T, ...args: A) => R>,
+  ): ((this: T, ...args: A) => R) | void {
+    return logic(stage3Backend, value as never, context as never) as
+      ((this: T, ...args: A) => R) | void;
   };
 }
 
@@ -96,11 +103,11 @@ export function defineMethodDecorator<
 export function defineGetterDecorator<This = unknown, Value = unknown>(
   logic: Stage3GetterLogic<This, Value>,
 ) {
-  return function decorator(
-    value: (this: This) => Value,
-    context: ClassGetterDecoratorContext<This, Value>,
-  ): ((this: This) => Value) | void {
-    return logic(stage3Backend, value, context);
+  return function decorator<T extends This, V extends Value>(
+    value: (this: T) => V,
+    context: ClassGetterDecoratorContext<T, V>,
+  ): ((this: T) => V) | void {
+    return logic(stage3Backend, value as never, context as never) as ((this: T) => V) | void;
   };
 }
 
@@ -108,10 +115,11 @@ export function defineGetterDecorator<This = unknown, Value = unknown>(
 export function defineSetterDecorator<This = unknown, Value = unknown>(
   logic: Stage3SetterLogic<This, Value>,
 ) {
-  return function decorator(
-    value: (this: This, v: Value) => void,
-    context: ClassSetterDecoratorContext<This, Value>,
-  ): ((this: This, v: Value) => void) | void {
-    return logic(stage3Backend, value, context);
+  return function decorator<T extends This, V extends Value>(
+    value: (this: T, v: V) => void,
+    context: ClassSetterDecoratorContext<T, V>,
+  ): ((this: T, v: V) => void) | void {
+    return logic(stage3Backend, value as never, context as never) as
+      ((this: T, v: V) => void) | void;
   };
 }
