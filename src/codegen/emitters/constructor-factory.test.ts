@@ -65,6 +65,16 @@ describe('constructor-factory', () => {
     );
   });
 
+  it('widens an optional field that precedes a required one to `| undefined`', () => {
+    const info = single(`
+      @AllArgsConstructor()
+      class A { nickname?: string; id: string; note?: string; }
+    `);
+    expect(emitFactoryFn(info, ALL_ARGS_SPEC)).toContain(
+      'function A_allArgs(nickname: string | undefined, id: string, note?: string): A',
+    );
+  });
+
   it('assigns directly when no parameter field is readonly', () => {
     const info = single(`
       @AllArgsConstructor()

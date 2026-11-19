@@ -49,11 +49,19 @@ function factoryFnName(info: ClassInfo, spec: ConstructorFactorySpec): string {
   return `${info.name}_${spec.fnSuffix}`;
 }
 
+/**
+ * Optional fields stay `name?: T` only after the last required parameter;
+ * earlier ones become `name: T | undefined`, since TS1016 forbids a required
+ * parameter after an optional one.
+ */
 function paramList(fields: readonly FieldInfo[]): string {
+  const lastRequired = fields.map((f) => f.isOptional).lastIndexOf(false);
   return fields
-    .map(
-      (f) => `${f.name}${f.isOptional ? '?' : ''}: ${formatFieldTypeForEmit(f.type, f.isOptional)}`,
-    )
+    .map((f, index) => {
+      const type = formatFieldTypeForEmit(f.type, f.isOptional);
+      if (!f.isOptional) return `${f.name}: ${type}`;
+      return index > lastRequired ? `${f.name}?: ${type}` : `${f.name}: ${type} | undefined`;
+    })
     .join(', ');
 }
 
