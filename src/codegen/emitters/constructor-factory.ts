@@ -1,5 +1,6 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
 import { formatFieldTypeForEmit, hasClassDecorator } from './helpers.js';
+import type { CodegenEmitter } from './types.js';
 
 /**
  * Describes one constructor-style static factory decorator
@@ -104,20 +105,37 @@ export function emitFactoryApplyAssignment(info: ClassInfo, spec: ConstructorFac
 }
 
 /**
- * Declaration-shim lines typing the factory in `.lombok.augment.d.ts`.
+ * Declaration-shim namespace typing the factory in `.lombok.augment.d.ts`.
  * Skipped when a `declare static <name>` shim exists, since a namespace
  * function with the same name would be a TS2300 duplicate identifier.
  */
-export function emitFactoryNamespaceLines(info: ClassInfo, spec: ConstructorFactorySpec): string[] {
+export function emitFactoryNamespace(info: ClassInfo, spec: ConstructorFactorySpec): string[] {
   const staticName = resolveStaticName(info, spec);
   if (hasStaticFactoryShim(info, staticName)) return [];
   const params = paramList(spec.paramFields(info));
-  return [
-    `  namespace ${info.name} {`,
-    `    export function ${staticName}(${params}): ${info.name};`,
-    `  }`,
-    '',
-  ];
+  return [`namespace ${info.name} {\n  export function ${staticName}(${params}): ${info.name};\n}`];
+}
+
+/**
+ * Emitter for one constructor-factory decorator. `validate` runs before any
+ * output so every hook reports the same codegen-time errors.
+ */
+export function constructorFactoryEmitter(
+  name: string,
+  spec: ConstructorFactorySpec,
+  validate: (info: ClassInfo) => void = assertDistinctFactoryNames,
+): CodegenEmitter {
+  const applies = (info: ClassInfo): boolean => {
+    if (!hasFactoryDecorator(info, spec)) return false;
+    validate(info);
+    return true;
+  };
+  return {
+    name,
+    declarations: (info) => (applies(info) ? [emitFactoryFn(info, spec)] : []),
+    applyStatements: (info) => (applies(info) ? [emitFactoryApplyAssignment(info, spec)] : []),
+    moduleDeclarations: (info) => (applies(info) ? emitFactoryNamespace(info, spec) : []),
+  };
 }
 
 /** Required instance fields with no initializer. */

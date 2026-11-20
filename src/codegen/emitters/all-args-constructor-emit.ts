@@ -4,7 +4,8 @@ import {
   assertDistinctFactoryNames,
   emitFactoryApplyAssignment,
   emitFactoryFn,
-  emitFactoryNamespaceLines,
+  emitFactoryNamespace,
+  constructorFactoryEmitter,
   hasFactoryDecorator,
   resolveStaticName,
 } from './constructor-factory.js';
@@ -43,8 +44,13 @@ export function emitAllArgsConstructorApplyAssignment(info: ClassInfo): string {
   return emitFactoryApplyAssignment(info, ALL_ARGS_SPEC);
 }
 
-/** Declaration-shim lines typing `Class.allArgs(...)` (or the custom `staticName`). */
-export function emitAllArgsConstructorNamespaceLines(info: ClassInfo): string[] {
+/** Declaration-shim namespace typing `Class.allArgs(...)` (or the custom `staticName`). */
+export function emitAllArgsConstructorNamespace(info: ClassInfo): string[] {
   if (!hasAllArgsConstructor(info)) return [];
-  return emitFactoryNamespaceLines(info, ALL_ARGS_SPEC);
+  return emitFactoryNamespace(info, ALL_ARGS_SPEC);
 }
+
+export const allArgsConstructorEmitter = constructorFactoryEmitter(
+  'allArgsConstructor',
+  ALL_ARGS_SPEC,
+);

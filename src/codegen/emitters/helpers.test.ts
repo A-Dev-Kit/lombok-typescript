@@ -13,16 +13,12 @@ import {
   getHookMethodNames,
   hasFluentAccessors,
   needsBuilderValidation,
-  needsValidateImport,
   needsZodImport,
   parseDecoratorArrayArg,
   parseDecoratorObjectArg,
   wantsWithMethods,
 } from './helpers.js';
-import {
-  emitAbstractFactoryApplyAssignment,
-  emitAbstractFactoryMixin,
-} from './abstract-factory-emit.js';
+import { emitAbstractFactoryMixin } from './abstract-factory-emit.js';
 import { emitWithFns } from './with-emit.js';
 import { emitEqualsStaticFn } from './equals-emit.js';
 
@@ -189,7 +185,6 @@ describe('emitter helpers (phase 2)', () => {
       abstract class Bad {}
     `);
     expect(() => emitAbstractFactoryMixin(info!)).toThrow(/product list is empty/);
-    expect(emitAbstractFactoryApplyAssignment(info!)).toBeUndefined();
   });
 });
 
@@ -206,7 +201,6 @@ describe('validation codegen helpers', () => {
     `);
     const info = classes[0]!;
     expect(needsBuilderValidation(info)).toBe(true);
-    expect(needsValidateImport(classes)).toBe(true);
     expect(needsZodImport(classes)).toBe(true);
     expect(classHasValidate(info)).toBe(false);
     expect(fieldsWithValidate(info)).toHaveLength(1);
@@ -218,7 +212,6 @@ describe('validation codegen helpers', () => {
       class Row { name: string; }
     `);
     expect(needsBuilderValidation(classes[0]!)).toBe(false);
-    expect(needsValidateImport(classes)).toBe(false);
     expect(needsZodImport(classes)).toBe(false);
   });
 

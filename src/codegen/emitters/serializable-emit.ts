@@ -1,5 +1,7 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
 import { hasClassDecorator } from './helpers.js';
+import { present } from './text.js';
+import type { CodegenEmitter } from './types.js';
 
 function isSerializableExcluded(field: FieldInfo): boolean {
   return field.decorators.some((d) => d.name === 'SerializableExclude' || d.name === 'Exclude');
@@ -75,8 +77,17 @@ ${deserializeBody}
 }`.trim();
 }
 
-export function emitSerializableApplyAssignment(info: ClassInfo): string {
-  if (!hasClassDecorator(info, 'Serializable')) return '';
-  return `prototype.toJSON = ${info.name}_toJSON;
-  (ctor as typeof ${info.name} & { fromJSON(json: Record<string, unknown>): ${info.name} }).fromJSON = ${info.name}_fromJSON;`;
+export function emitSerializableApplyAssignments(info: ClassInfo): string[] {
+  if (!hasClassDecorator(info, 'Serializable')) return [];
+  return [
+    `prototype.toJSON = ${info.name}_toJSON;`,
+    `(ctor as typeof ${info.name} & { fromJSON(json: Record<string, unknown>): ${info.name} }).fromJSON = ${info.name}_fromJSON;`,
+  ];
 }
+
+/** `@Serializable`: `toJSON()` and `Class.fromJSON()` honouring alias, transform and exclude. */
+export const serializableEmitter: CodegenEmitter = {
+  name: 'serializable',
+  declarations: (info) => present(emitSerializableMethods(info)),
+  applyStatements: emitSerializableApplyAssignments,
+};

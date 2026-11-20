@@ -3,7 +3,8 @@ import {
   assertDistinctFactoryNames,
   emitFactoryApplyAssignment,
   emitFactoryFn,
-  emitFactoryNamespaceLines,
+  emitFactoryNamespace,
+  constructorFactoryEmitter,
   hasFactoryDecorator,
   REQUIRED_ARGS_SPEC,
   resolveStaticName,
@@ -48,9 +49,14 @@ export function emitRequiredArgsConstructorApplyAssignment(info: ClassInfo): str
   return emitFactoryApplyAssignment(info, REQUIRED_ARGS_SPEC);
 }
 
-/** Declaration-shim lines typing `Class.requiredArgs(...)` (or the custom `staticName`). */
-export function emitRequiredArgsConstructorNamespaceLines(info: ClassInfo): string[] {
+/** Declaration-shim namespace typing `Class.requiredArgs(...)` (or the custom `staticName`). */
+export function emitRequiredArgsConstructorNamespace(info: ClassInfo): string[] {
   if (!hasRequiredArgsConstructor(info)) return [];
   assertDistinctFactoryNames(info);
-  return emitFactoryNamespaceLines(info, REQUIRED_ARGS_SPEC);
+  return emitFactoryNamespace(info, REQUIRED_ARGS_SPEC);
 }
+
+export const requiredArgsConstructorEmitter = constructorFactoryEmitter(
+  'requiredArgsConstructor',
+  REQUIRED_ARGS_SPEC,
+);

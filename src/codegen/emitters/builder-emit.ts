@@ -5,9 +5,12 @@ import {
   fieldsWithValidate,
   getValidateDecorator,
   hasClassDecorator,
+  needsBuilderValidation,
+  needsZodImport,
   resolveSingularFields,
   type SingularField,
 } from './helpers.js';
+import type { CodegenEmitter, EmitContext } from './types.js';
 
 function emitSingularMethods(fieldName: string, s: SingularField, builderName: string): string {
   return `
@@ -115,11 +118,61 @@ ${assignLines.join('\n')}${validationBlock}    return instance;
 }`.trim();
 }
 
-export function emitBuilderStaticMethod(info: ClassInfo): string {
-  if (!hasClassDecorator(info, 'Builder')) return '';
+function emitBuilderFn(info: ClassInfo): string {
   const builderName = builderClassName(info.name);
   return `
-  static builder(): ${builderName} {
-    return ${builderName}.builder();
-  }`.trim();
+function ${info.name}_builder(): ${builderName} {
+  return ${builderName}.builder();
+}`.trim();
 }
+
+function builderClassDeclaration(info: ClassInfo): string {
+  const builderName = builderClassName(info.name);
+  const singularOf = resolveSingularFields(info);
+  const members = info.fields.flatMap((f) => {
+    const singular = singularOf.get(f.name);
+    if (!singular) return [`${f.name}(value: ${f.type}): ${builderName};`];
+    return [
+      `${singular.adder}(value: ${singular.element}): ${builderName};`,
+      `${f.name}(values: ${singular.element}[]): ${builderName};`,
+      `${singular.clearName}(): ${builderName};`,
+    ];
+  });
+  return [
+    `export class ${builderName} {`,
+    `  static builder(): ${builderName};`,
+    ...members.map((m) => `  ${m}`),
+    `  build(): ${info.name};`,
+    '}',
+  ].join('\n');
+}
+
+function builderImports(info: ClassInfo, context: EmitContext): string[] {
+  if (!needsBuilderValidation(info)) return [];
+  return [
+    `import { runValidation } from '${context.packageName}/validators/zod';`,
+    ...(needsZodImport([info]) ? [`import { z } from 'zod';`] : []),
+  ];
+}
+
+/** `@Builder`: the `<Class>Builder` class, `Class.builder()`, and `@Validate` at build time. */
+export const builderEmitter: CodegenEmitter = {
+  name: 'builder',
+  declarations: (info) =>
+    hasClassDecorator(info, 'Builder') ? [emitBuilderClass(info), emitBuilderFn(info)] : [],
+  applyStatements: (info) => {
+    if (!hasClassDecorator(info, 'Builder')) return [];
+    const bName = builderClassName(info.name);
+    return [
+      `(ctor as typeof ${info.name} & { builder(): ${bName} }).builder = ${info.name}_builder;`,
+    ];
+  },
+  moduleDeclarations: (info) =>
+    hasClassDecorator(info, 'Builder')
+      ? [
+          builderClassDeclaration(info),
+          `namespace ${info.name} {\n  export function builder(): ${builderClassName(info.name)};\n}`,
+        ]
+      : [],
+  imports: builderImports,
+};

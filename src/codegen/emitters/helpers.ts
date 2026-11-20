@@ -8,35 +8,6 @@ export function toImportPath(sourcePath: string, fromDir: string): string {
   return rel.replace(/\.tsx?$/u, '.js');
 }
 
-const CODEGEN_CLASS_DECORATORS = [
-  'Builder',
-  'Data',
-  'ToString',
-  'Value',
-  'Equals',
-  'With',
-  'TemplateMethod',
-  'AbstractFactory',
-  'Visitable',
-  'Serializable',
-  'AllArgsConstructor',
-  'NoArgsConstructor',
-  'RequiredArgsConstructor',
-] as const;
-
-export function hasCodegenClassDecorator(info: ClassInfo): boolean {
-  return (
-    CODEGEN_CLASS_DECORATORS.some((name) => hasClassDecorator(info, name)) ||
-    info.fields.some(
-      (f) =>
-        fieldHasDecorator(f, 'Getter') ||
-        fieldHasDecorator(f, 'Setter') ||
-        fieldHasDecorator(f, 'With') ||
-        fieldHasDecorator(f, 'Delegate'),
-    )
-  );
-}
-
 export function hasClassDecorator(info: ClassInfo, name: string): boolean {
   return info.decorators.some((d) => d.name === name);
 }
@@ -144,10 +115,6 @@ export function needsBuilderValidation(info: ClassInfo): boolean {
     hasClassDecorator(info, 'Builder') &&
     (classHasValidate(info) || fieldsWithValidate(info).length > 0)
   );
-}
-
-export function needsValidateImport(classes: readonly ClassInfo[]): boolean {
-  return classes.some(needsBuilderValidation);
 }
 
 function validateSchemaText(decorators: DecoratorInfo[]): string {

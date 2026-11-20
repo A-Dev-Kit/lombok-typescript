@@ -5,7 +5,7 @@ import {
   DEFAULT_REQUIRED_ARGS_STATIC_NAME,
   emitRequiredArgsConstructorApplyAssignment,
   emitRequiredArgsConstructorFn,
-  emitRequiredArgsConstructorNamespaceLines,
+  emitRequiredArgsConstructorNamespace,
   getRequiredArgsStaticName,
   hasRequiredArgsConstructor,
   requiredArgsFields,
@@ -72,7 +72,7 @@ describe('@RequiredArgsConstructor emitter', () => {
     expect(hasRequiredArgsConstructor(info)).toBe(false);
     expect(emitRequiredArgsConstructorFn(info)).toBe('');
     expect(emitRequiredArgsConstructorApplyAssignment(info)).toBe('');
-    expect(emitRequiredArgsConstructorNamespaceLines(info)).toEqual([]);
+    expect(emitRequiredArgsConstructorNamespace(info)).toEqual([]);
   });
 
   it('honours staticName in the apply assignment and .d.ts shim', () => {
@@ -84,11 +84,8 @@ describe('@RequiredArgsConstructor emitter', () => {
     expect(emitRequiredArgsConstructorApplyAssignment(info)).toBe(
       '(ctor as typeof Money & { of(amount: number, currency: string): Money }).of = Money_requiredArgs;',
     );
-    expect(emitRequiredArgsConstructorNamespaceLines(info)).toEqual([
-      '  namespace Money {',
-      '    export function of(amount: number, currency: string): Money;',
-      '  }',
-      '',
+    expect(emitRequiredArgsConstructorNamespace(info)).toEqual([
+      'namespace Money {\n  export function of(amount: number, currency: string): Money;\n}',
     ]);
   });
 
@@ -108,7 +105,7 @@ describe('@RequiredArgsConstructor emitter', () => {
         declare static requiredArgs: (value: string) => Token;
       }
     `);
-    expect(emitRequiredArgsConstructorNamespaceLines(info)).toEqual([]);
+    expect(emitRequiredArgsConstructorNamespace(info)).toEqual([]);
     expect(emitRequiredArgsConstructorFn(info)).toContain(
       'function Token_requiredArgs(value: string): Token',
     );
@@ -157,7 +154,7 @@ describe('@RequiredArgsConstructor emitter', () => {
       /Class "Item": @RequiredArgsConstructor and @AllArgsConstructor cannot share staticName "of"/,
     );
     expect(() => emitRequiredArgsConstructorApplyAssignment(info)).toThrow(/cannot share/);
-    expect(() => emitRequiredArgsConstructorNamespaceLines(info)).toThrow(/cannot share/);
+    expect(() => emitRequiredArgsConstructorNamespace(info)).toThrow(/cannot share/);
   });
 
   it('rejects a staticName shared with @NoArgsConstructor', () => {
