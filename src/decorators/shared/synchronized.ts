@@ -1,3 +1,7 @@
+import type { Backend } from '../../core/backend.js';
+import { MetadataKeys } from '../../core/metadata-keys.js';
+import type { PropertyName } from '../../core/types.js';
+
 export interface SynchronizedOptions {
   /**
    * Lock name. All `@Synchronized` methods on an instance that share a name share a
@@ -99,4 +103,38 @@ export function synchronizedMethod(
     });
     return Promise.race([execution, timedOut]);
   };
+}
+
+export function synchronizedMethodLegacy(
+  backend: Backend,
+  targetPrototype: object,
+  propertyKey: PropertyName,
+  descriptor: PropertyDescriptor,
+  options: SynchronizedOptions = {},
+): PropertyDescriptor | void {
+  backend.metadata.set(MetadataKeys.SYNCHRONIZED, targetPrototype, propertyKey, options);
+  const original = descriptor.value;
+  if (typeof original !== 'function') return;
+  return {
+    ...descriptor,
+    value: synchronizedMethod(original as (...args: unknown[]) => unknown, options),
+  };
+}
+
+export function synchronizedMethodStage3<This, Args extends unknown[], Return>(
+  backend: Backend,
+  value: (this: This, ...args: Args) => Return,
+  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
+  options: SynchronizedOptions = {},
+): (this: This, ...args: Args) => Return {
+  backend.metadata.set(
+    MetadataKeys.SYNCHRONIZED,
+    context.metadata as object,
+    context.name,
+    options,
+  );
+  return synchronizedMethod(value as (...args: unknown[]) => unknown, options) as unknown as (
+    this: This,
+    ...args: Args
+  ) => Return;
 }

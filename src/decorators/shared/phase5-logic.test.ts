@@ -2,19 +2,16 @@ import 'reflect-metadata';
 import { describe, expect, it, vi } from 'vitest';
 import { legacyBackend } from '../../legacy/backend.js';
 import { stage3Backend } from '../../stage3/backend.js';
+import { debounceMethodLegacy, debounceMethodStage3 } from './debounce.js';
+import { retryMethodLegacy, retryMethodStage3 } from './retry.js';
+import { throttleMethodLegacy, throttleMethodStage3 } from './throttle.js';
 import {
-  debounceMethodLegacy,
-  debounceMethodStage3,
-  retryMethodLegacy,
-  retryMethodStage3,
-  throttleMethodLegacy,
-  throttleMethodStage3,
   traceClassLegacy,
   traceClassStage3,
   traceMethodLegacy,
   traceMethodStage3,
-} from './phase5-logic.js';
-import { deepFreezeClassLegacy, deepFreezeClassStage3 } from './deep-freeze-logic.js';
+} from './trace.js';
+import { deepFreezeClassLegacy, deepFreezeClassStage3 } from './deep-freeze.js';
 import {
   serializableAliasFieldLegacy,
   serializableAliasFieldStage3,
@@ -25,7 +22,7 @@ import {
   serializableTransformFieldLegacy,
   serializableTransformFieldStage3,
 } from './serializable.js';
-import { validateClassLegacy } from './validate-logic.js';
+import { validateClassLegacy } from './validate.js';
 import { z } from 'zod';
 import '../../validators/zod.js';
 
@@ -160,7 +157,7 @@ describe('phase5-logic legacy', () => {
     expect(throttleMethodLegacy(legacyBackend, {}, 'x', desc, 10)).toBeUndefined();
   });
 
-  it('traceClassStage3 wraps class methods', () => {
+  it('traceClassLegacy wraps class methods', () => {
     const logs: string[] = [];
     class Svc {
       ping() {
@@ -179,10 +176,20 @@ describe('phase5-logic stage3', () => {
     await expect(wrapped()).resolves.toBe(9);
   });
 
-  it('debounce and throttle stage3 wrappers', () => {
+  it('debounceMethodStage3 returns a debounced wrapper', () => {
     vi.useFakeTimers();
     const fn = vi.fn();
-    debounceMethodStage3(stage3Backend, fn, makeMethodContext('go'), 20);
+    const debounced = debounceMethodStage3(stage3Backend, fn, makeMethodContext('go'), 20);
+    debounced(1);
+    expect(fn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(20);
+    vi.useRealTimers();
+    expect(fn).toHaveBeenCalledWith(1);
+  });
+
+  it('throttleMethodStage3 lets the first call through', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
     const throttled = throttleMethodStage3(stage3Backend, fn, makeMethodContext('tick'), 50);
     throttled(1);
     vi.useRealTimers();

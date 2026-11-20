@@ -1,3 +1,7 @@
+import type { Backend } from '../../core/backend.js';
+import { MetadataKeys } from '../../core/metadata-keys.js';
+import type { PropertyName } from '../../core/types.js';
+
 export interface DebounceOptions {
   leading?: boolean;
   trailing?: boolean;
@@ -62,4 +66,38 @@ export function debounceMethod<T extends (...args: unknown[]) => unknown>(
   };
 
   return wrapped;
+}
+
+export function debounceMethodLegacy(
+  backend: Backend,
+  targetPrototype: object,
+  propertyKey: PropertyName,
+  descriptor: PropertyDescriptor,
+  waitMs: number,
+  options: DebounceOptions = {},
+): PropertyDescriptor | void {
+  backend.metadata.set(MetadataKeys.DEBOUNCE, targetPrototype, propertyKey, { waitMs, ...options });
+  const original = descriptor.value;
+  if (typeof original !== 'function') return;
+  return {
+    ...descriptor,
+    value: debounceMethod(original as (...args: unknown[]) => unknown, waitMs, options),
+  };
+}
+
+export function debounceMethodStage3<This, Args extends unknown[], Return>(
+  backend: Backend,
+  value: (this: This, ...args: Args) => Return,
+  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
+  waitMs: number,
+  options: DebounceOptions = {},
+): (this: This, ...args: Args) => Return {
+  backend.metadata.set(MetadataKeys.DEBOUNCE, context.metadata as object, context.name, {
+    waitMs,
+    ...options,
+  });
+  return debounceMethod(value as (...args: unknown[]) => unknown, waitMs, options) as unknown as (
+    this: This,
+    ...args: Args
+  ) => Return;
 }

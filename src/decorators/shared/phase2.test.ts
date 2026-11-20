@@ -238,14 +238,19 @@ function makeMethodContext(name: string): ClassMethodDecoratorContext & { metada
 }
 
 describe('Phase 2 stage3 decorators', () => {
-  it('Value Equals With Getter Setter apply cleanly', () => {
+  it('@Value applies cleanly on stage3', () => {
     class Point {}
     ValueS3(Point, makeClassContext('Point'));
+    expect(Point).toBeDefined();
+  });
+
+  it('@With applies cleanly on stage3', () => {
+    class Point {}
     WithS3()(Point, makeClassContext('Point'));
     expect(Point).toBeDefined();
   });
 
-  it('Log UtilityClass FieldDefaults Accessors Delegate on stage3', () => {
+  it('@Log class decorator on stage3', () => {
     const spy = vi.spyOn(console, 'info').mockImplementation(() => {});
     class Svc {
       ping() {
@@ -254,29 +259,37 @@ describe('Phase 2 stage3 decorators', () => {
     }
     LogS3({ name: 'Svc' })(Svc, makeClassContext('Svc'));
     expect(new Svc().ping()).toBe(1);
+    spy.mockRestore();
+  });
 
+  it('@UtilityClass rejects instantiation on stage3', () => {
     class Util {}
     const Wrapped = UtilityClassS3(Util, makeClassContext('Util')) as typeof Util;
     expect(() => new Wrapped()).toThrow(/cannot be instantiated/);
+  });
 
+  it('@FieldDefaults sets metadata on stage3', () => {
     class Row {}
     const rowCtx = makeClassContext('Row');
     FieldDefaultsS3({ makeFinal: true })(Row, rowCtx);
     expect(
       stage3Backend.metadata.get(MetadataKeys.FIELD_DEFAULTS, rowCtx.metadata as object),
     ).toBeTruthy();
+  });
 
+  it('@Accessors applies cleanly on stage3', () => {
     class Account {}
     AccessorsS3({ chain: true })(Account, makeClassContext('Account'));
+    expect(Account).toBeDefined();
+  });
 
-    class Car {
-      engine = { go: () => 'vroom' };
-    }
-    DelegateS3('go')(undefined, makeFieldContext('engine'));
-    GetterS3(undefined, makeFieldContext('name'));
-    SetterS3(undefined, makeFieldContext('name'));
-    expect(Car).toBeDefined();
-    spy.mockRestore();
+  it('@Delegate applies to a field on stage3', () => {
+    expect(() => DelegateS3('go')(undefined, makeFieldContext('engine'))).not.toThrow();
+  });
+
+  it('@Getter and @Setter apply to a field on stage3', () => {
+    expect(() => GetterS3(undefined, makeFieldContext('name'))).not.toThrow();
+    expect(() => SetterS3(undefined, makeFieldContext('name'))).not.toThrow();
   });
 
   it('Log method decorator on stage3', () => {

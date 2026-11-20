@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Synchronized, SynchronizedTimeoutError } from '../../legacy/index.js';
 import { Synchronized as SynchronizedS3 } from '../../stage3/index.js';
 import { stage3Backend } from '../../stage3/backend.js';
-import { synchronizedMethodStage3 } from './phase5-logic.js';
+import { synchronizedMethodStage3 } from './synchronized.js';
 
 function makeMethodContext(name: string): ClassMethodDecoratorContext {
   return {

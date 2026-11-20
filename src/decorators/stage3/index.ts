@@ -104,21 +104,18 @@ import {
 import type { RetryOptions } from '../shared/retry.js';
 import type { DebounceOptions } from '../shared/debounce.js';
 import type { TraceOptions } from '../shared/trace.js';
-import {
-  debounceMethodStage3,
-  retryMethodStage3,
-  synchronizedMethodStage3,
-  throttleMethodStage3,
-  traceClassStage3,
-  traceMethodStage3,
-} from '../shared/phase5-logic.js';
+import { debounceMethodStage3 } from '../shared/debounce.js';
+import { retryMethodStage3 } from '../shared/retry.js';
+import { synchronizedMethodStage3 } from '../shared/synchronized.js';
+import { throttleMethodStage3 } from '../shared/throttle.js';
+import { traceClassStage3, traceMethodStage3 } from '../shared/trace.js';
 import type { SynchronizedOptions } from '../shared/synchronized.js';
-import { deepFreezeClassStage3 } from '../shared/deep-freeze-logic.js';
+import { deepFreezeClassStage3 } from '../shared/deep-freeze.js';
 import {
   validateClassStage3,
   validateFieldStage3,
   type ValidateOptions,
-} from '../shared/validate-logic.js';
+} from '../shared/validate.js';
 import {
   serializableAliasFieldStage3,
   serializableClassStage3,

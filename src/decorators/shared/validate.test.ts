@@ -10,7 +10,7 @@ import {
   validateClassStage3,
   validateFieldLegacy,
   validateFieldStage3,
-} from './validate-logic.js';
+} from './validate.js';
 import { legacyBackend } from '../../legacy/backend.js';
 import { stage3Backend } from '../../stage3/backend.js';
 

@@ -1,3 +1,8 @@
+import type { Backend } from '../../core/backend.js';
+import { MetadataKeys } from '../../core/metadata-keys.js';
+import type { PropertyName } from '../../core/types.js';
+import type { AnyClass } from '../../legacy/decorate.js';
+
 export interface TraceLogger {
   log(message: string, ...args: unknown[]): void;
 }
@@ -120,4 +125,54 @@ export function traceClassMethods(
     desc.value = traceMethod(desc.value as (...args: unknown[]) => unknown, options, contextName);
     Object.defineProperty(proto, key, desc);
   }
+}
+
+export function traceClassLegacy(
+  backend: Backend,
+  target: AnyClass,
+  options: TraceOptions = {},
+): void {
+  backend.metadata.set(MetadataKeys.TRACE, target, undefined, options);
+  traceClassMethods(target, options);
+}
+
+export function traceClassStage3(
+  backend: Backend,
+  value: AnyClass,
+  context: ClassDecoratorContext,
+  options: TraceOptions = {},
+): void {
+  backend.metadata.set(MetadataKeys.TRACE, context.metadata as object, undefined, options);
+  traceClassMethods(value, options);
+}
+
+export function traceMethodLegacy(
+  backend: Backend,
+  targetPrototype: object,
+  propertyKey: PropertyName,
+  descriptor: PropertyDescriptor,
+  options: TraceOptions = {},
+): PropertyDescriptor | void {
+  backend.metadata.set(MetadataKeys.TRACE, targetPrototype, propertyKey, options);
+  const original = descriptor.value;
+  if (typeof original !== 'function') return;
+  const contextName = `${options.name ?? 'Method'}.${String(propertyKey)}`;
+  return {
+    ...descriptor,
+    value: traceMethod(original as (...args: unknown[]) => unknown, options, contextName),
+  };
+}
+
+export function traceMethodStage3<This, Args extends unknown[], Return>(
+  backend: Backend,
+  value: (this: This, ...args: Args) => Return,
+  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
+  options: TraceOptions = {},
+): (this: This, ...args: Args) => Return {
+  backend.metadata.set(MetadataKeys.TRACE, context.metadata as object, context.name, options);
+  const contextName = `${options.name ?? 'Method'}.${String(context.name)}`;
+  return traceMethod(value as (...args: unknown[]) => unknown, options, contextName) as (
+    this: This,
+    ...args: Args
+  ) => Return;
 }
