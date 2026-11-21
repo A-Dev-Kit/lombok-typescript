@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { describe, expect, it } from 'vitest';
 import { analyzeSourceString } from '../../codegen/analyzer.js';
 import {
@@ -5,6 +6,7 @@ import {
   validateAllClassCompositions,
   validateClassComposition,
 } from './composition.js';
+import { emitCompanionFile } from '../../codegen/emitters/index.js';
 
 describe('composition rules', () => {
   it('detects class decorators by name', () => {
@@ -121,5 +123,18 @@ describe('composition rules', () => {
       class B { y: string; }
     `);
     expect(() => validateAllClassCompositions(classes)).not.toThrow();
+  });
+});
+
+describe('composition (legacy)', () => {
+  it('rejects @Data and @Value together at codegen', () => {
+    const classes = analyzeSourceString(`
+      @Data
+      @Value
+      class Bad { n: number; }
+    `);
+    expect(() =>
+      emitCompanionFile('/p/src/bad.ts', '/p/.lombok/src/bad.lombok.ts', classes, '/p'),
+    ).toThrow(/cannot be used together/);
   });
 });

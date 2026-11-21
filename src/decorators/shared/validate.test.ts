@@ -1,7 +1,7 @@
+import 'reflect-metadata';
 import { describe, expect, it } from 'vitest';
 import '../../validators/yup.js';
 import { runValidation } from '../../validators/adapter.js';
-import * as yup from 'yup';
 import { z } from 'zod';
 import '../../validators/zod.js';
 import {
@@ -13,6 +13,7 @@ import {
 } from './validate.js';
 import { legacyBackend } from '../../legacy/backend.js';
 import { stage3Backend } from '../../stage3/backend.js';
+import * as yup from 'yup';
 
 function makeFieldContext(name: string): ClassFieldDecoratorContext {
   return {
@@ -172,5 +173,27 @@ describe('validate-logic', () => {
     const schema = yup.string().email();
     expect(() => runValidation(schema, 'bad', 'yup')).toThrow();
     expect(() => runValidation(schema, 'a@b.com', 'yup')).not.toThrow();
+  });
+});
+
+describe('@Validate (runtime)', () => {
+  it('validates with zod schema', () => {
+    const schema = z.string().email();
+    expect(() => runValidation(schema, 'bad', 'zod')).toThrow();
+    expect(() => runValidation(schema, 'a@b.com', 'zod')).not.toThrow();
+  });
+});
+
+describe('@Validate (legacy adapter)', () => {
+  it('validateClassLegacy validates instances', () => {
+    class Signup {
+      email = 'john@example.com';
+    }
+    const Validated = validateClassLegacy(
+      legacyBackend,
+      Signup,
+      z.object({ email: z.string().email() }),
+    );
+    expect(() => new Validated()).not.toThrow();
   });
 });
