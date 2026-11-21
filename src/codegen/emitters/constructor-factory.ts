@@ -1,5 +1,6 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
-import { formatFieldTypeForEmit, hasClassDecorator } from './helpers.js';
+import { hasClassDecorator } from './decorator-queries.js';
+import { formatFieldTypeForEmit } from './field-selection.js';
 import type { CodegenEmitter } from './types.js';
 
 /**

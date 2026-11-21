@@ -1,5 +1,6 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
-import { wantsWithMethods, withMethodName } from './helpers.js';
+import { withMethodName } from './naming.js';
+import { wantsWithMethods } from './field-selection.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 

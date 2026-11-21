@@ -1,5 +1,5 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
-import { fieldHasDecorator, getDelegateMethods } from './helpers.js';
+import { fieldHasDecorator, getDelegateMethods } from './decorator-queries.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 

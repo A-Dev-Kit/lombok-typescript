@@ -1,5 +1,6 @@
 import type { ClassInfo } from '../types.js';
-import { equalsFields, hasClassDecorator, wantsEquals } from './helpers.js';
+import { hasClassDecorator } from './decorator-queries.js';
+import { equalsFields, wantsEquals } from './field-selection.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 

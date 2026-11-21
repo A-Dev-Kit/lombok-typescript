@@ -1,5 +1,5 @@
 import type { ClassInfo } from '../types.js';
-import { visibleFields, wantsToString } from './helpers.js';
+import { visibleFields, wantsToString } from './field-selection.js';
 import type { CodegenEmitter } from './types.js';
 
 export function emitToStringFn(info: ClassInfo): string {

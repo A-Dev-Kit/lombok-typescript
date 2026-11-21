@@ -1,5 +1,7 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
-import { getterName, hasFluentAccessors, setterName, wantsGetter, wantsSetter } from './helpers.js';
+import { getterName, setterName } from './naming.js';
+import { hasFluentAccessors } from './decorator-queries.js';
+import { wantsGetter, wantsSetter } from './field-selection.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 

@@ -1,5 +1,6 @@
 import type { ClassInfo } from '../types.js';
-import { hasClassDecorator, visitMethodName } from './helpers.js';
+import { visitMethodName } from './naming.js';
+import { hasClassDecorator } from './decorator-queries.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 

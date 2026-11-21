@@ -4,7 +4,7 @@ import {
   getTemplateMethodName,
   getTemplateMethodSteps,
   hasClassDecorator,
-} from './helpers.js';
+} from './decorator-queries.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 

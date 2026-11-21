@@ -1,15 +1,14 @@
 import type { ClassInfo } from '../types.js';
+import { builderClassName } from './naming.js';
 import {
-  builderClassName,
   fieldHasBuilderDefault,
   fieldsWithValidate,
   getValidateDecorator,
   hasClassDecorator,
   needsBuilderValidation,
-  needsZodImport,
-  resolveSingularFields,
-  type SingularField,
-} from './helpers.js';
+} from './decorator-queries.js';
+import { resolveSingularFields, type SingularField } from './field-selection.js';
+import { needsZodImport } from './imports.js';
 import type { CodegenEmitter, EmitContext } from './types.js';
 
 function emitSingularMethods(fieldName: string, s: SingularField, builderName: string): string {

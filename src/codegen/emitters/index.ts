@@ -4,7 +4,7 @@ import { DEFAULT_PACKAGE_NAME } from '../types.js';
 import type { ClassInfo } from '../types.js';
 import { renderCompanion } from './companion.js';
 import { renderDeclarationShim } from './declaration-shim.js';
-import { toImportPath } from './helpers.js';
+import { toImportPath } from './imports.js';
 import { BUILTIN_EMITTERS } from './registry.js';
 import type { CodegenEmitter } from './types.js';
 

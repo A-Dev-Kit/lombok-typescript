@@ -2,22 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { analyzeSourceString } from '../analyzer.js';
 import {
   classHasValidate,
-  effectiveReadonly,
   fieldsWithValidate,
-  formatFieldTypeForEmit,
-  fieldExcludesEquals,
-  fieldExcludesToString,
   getAbstractFactoryProducts,
   getDelegateMethods,
   getFieldDefaultsOptions,
   getHookMethodNames,
   hasFluentAccessors,
   needsBuilderValidation,
-  needsZodImport,
   parseDecoratorArrayArg,
   parseDecoratorObjectArg,
+} from './decorator-queries.js';
+import {
+  effectiveReadonly,
+  formatFieldTypeForEmit,
+  fieldExcludesEquals,
+  fieldExcludesToString,
   wantsWithMethods,
-} from './helpers.js';
+} from './field-selection.js';
+import { needsZodImport } from './imports.js';
 import { emitAbstractFactoryMixin } from './abstract-factory-emit.js';
 import { emitWithFns } from './with-emit.js';
 import { emitEqualsStaticFn } from './equals-emit.js';

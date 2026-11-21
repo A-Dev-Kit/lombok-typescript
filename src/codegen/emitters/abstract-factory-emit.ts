@@ -1,5 +1,5 @@
 import type { ClassInfo } from '../types.js';
-import { getAbstractFactoryProducts, hasClassDecorator } from './helpers.js';
+import { getAbstractFactoryProducts, hasClassDecorator } from './decorator-queries.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 
