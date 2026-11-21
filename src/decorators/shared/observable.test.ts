@@ -119,7 +119,7 @@ describe('@Observable / @Observer (stage3)', () => {
     class Box {
       value = 0;
     }
-    const WrappedBox = ObservableS3()(Box, makeClassContext('Box')) as new () => Box &
+    const WrappedBox = ObservableS3(Box, makeClassContext('Box')) as new () => Box &
       ObservableInstance;
     const box = new WrappedBox();
     const spy = vi.fn();
@@ -147,7 +147,7 @@ describe('@Observable / @Observer (stage3)', () => {
       enumerable: false,
     });
     type CartWithTotal = Cart & ObservableInstance & { total: number; items: number[] };
-    const WrappedCart = ObservableS3()(Cart, ctx) as new () => CartWithTotal;
+    const WrappedCart = ObservableS3(Cart, ctx) as new () => CartWithTotal;
     const cart = new WrappedCart();
     const spy = vi.fn();
     cart.subscribe('total', spy);

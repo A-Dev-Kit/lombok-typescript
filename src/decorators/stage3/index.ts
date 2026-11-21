@@ -348,25 +348,18 @@ export function Transition(options: TransitionOptions) {
 /** Command object marker — class must define `execute()`. */
 export const Command = defineClassDecorator(commandClassStage3);
 
-const observableClassDec = defineClassDecorator(observableClassStage3);
-const observableDerivedDec = defineGetterDecorator(observableDerivedStage3);
-
 /** Reactive property changes with a subscription API. */
-export function Observable() {
-  return observableClassDec;
-}
-Observable.Derived = observableDerivedDec;
+export const Observable = Object.assign(defineClassDecorator(observableClassStage3), {
+  Derived: defineGetterDecorator(observableDerivedStage3),
+});
 
 /** Alias for `@Observable` (GoF naming). */
 export const Observer = defineClassDecorator(observerClassStage3);
 
-const mementoClassDec = defineClassDecorator(mementoClassStage3);
-
 /** Snapshot and restore instance state. */
-export function Memento() {
-  return mementoClassDec;
-}
-Memento.Exclude = defineFieldDecorator(mementoExcludeFieldStage3);
+export const Memento = Object.assign(defineClassDecorator(mementoClassStage3), {
+  Exclude: defineFieldDecorator(mementoExcludeFieldStage3),
+});
 
 /** Chain-of-responsibility handler dispatch via `handle()`. */
 export const ChainOfResponsibility = defineClassDecorator(chainOfResponsibilityClassStage3);

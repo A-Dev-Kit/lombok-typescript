@@ -125,7 +125,7 @@ describe('@Memento (stage3)', () => {
       save(): MementoSnapshot;
       restore(snapshot: MementoSnapshot): void;
     };
-    const WrappedNote = MementoS3()(Note, makeClassContext('Note')) as new () => NoteWithMemento;
+    const WrappedNote = MementoS3(Note, makeClassContext('Note')) as new () => NoteWithMemento;
     const note = new WrappedNote();
     note.text = 'hi';
     const snap = note.save();
@@ -148,7 +148,7 @@ describe('@Memento (stage3)', () => {
       save(): MementoSnapshot;
       restore(snapshot: MementoSnapshot): void;
     };
-    const WrappedNote = MementoS3()(Note, ctx) as new () => NoteWithMemento;
+    const WrappedNote = MementoS3(Note, ctx) as new () => NoteWithMemento;
     const note = new WrappedNote();
     note.text = 'hello';
     note.secret = 'hidden';
