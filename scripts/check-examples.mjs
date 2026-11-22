@@ -8,7 +8,7 @@
  * Requires `pnpm build` first: examples import the built package, and the
  * ones with a `generate` script need the CLI to emit their companions.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,7 +45,7 @@ for (const dir of examples) {
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   try {
     if (pkg.scripts?.generate) {
-      execFileSync('pnpm', ['--dir', dir, 'run', 'generate'], { stdio: 'inherit', shell: true });
+      execSync(`pnpm --dir "${dir}" run generate`, { stdio: 'inherit' });
     }
     execFileSync(process.execPath, [tsc, '-p', dir, '--noEmit'], { stdio: 'inherit' });
     console.info(`ok   ${name} (${version})`);
