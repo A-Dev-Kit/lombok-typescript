@@ -158,6 +158,22 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  examples/plugin-custom-emitter:
+    dependencies:
+      '@a-dev-kit/lombok-typescript':
+        specifier: workspace:*
+        version: link:../..
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   examples/stage3-ts:
     dependencies:
       '@a-dev-kit/lombok-typescript':

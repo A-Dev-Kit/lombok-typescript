@@ -1,0 +1,18 @@
+{
+  "name": "plugin-custom-emitter-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node ../../dist/cli/index.js generate",
+    "build": "tsc",
+    "start": "node dist/src/main.js"
+  },
+  "dependencies": {
+    "@a-dev-kit/lombok-typescript": "workspace:*",
+    "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

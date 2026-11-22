@@ -28,6 +28,7 @@ export default defineConfig({
 | `formatToString` | `Partial<ToStringConfig>`        | —        | `@ToString` format (`pretty`, `json`, `compact`)                  |
 | `validate`       | `Partial<ValidateConfig>`        | —        | Future `@Validate` settings (Phase 5+)                            |
 | `codegen`        | `Partial<CodegenConfig>`         | —        | Code generation options                                           |
+| `plugins`        | `LombokPlugin[]`                 | `[]`     | Codegen plugins; see [Writing a plugin](/guide/writing-a-plugin)  |
 
 ## `codegen` fields
 
@@ -37,7 +38,8 @@ export default defineConfig({
 | `include`      | `['src/**/*.ts']`        | Globs of source files to scan                       |
 | `exclude`      | tests, `dist`, `.lombok` | Globs to skip                                       |
 | `tsConfigPath` | `'tsconfig.json'`        | Project tsconfig used by the analyzer               |
-| `watch`        | `false`                  | **Not implemented** — Phase 2                       |
+| `watch`        | `false`                  | Regenerate on change (`lombok-ts watch` sets this)  |
+| `packageName`  | `'lombok-typescript'`    | Package that companions import runtime helpers from |
 
 ## CLI overrides
 
@@ -55,3 +57,4 @@ Set `backend: 'legacy'` or `'stage3'` explicitly in library-heavy monorepos. `'a
 
 - [Architecture](/guide/architecture) — what codegen emits
 - [CLI](/guide/cli) — `init`, `generate`, `clean`
+- [Writing a plugin](/guide/writing-a-plugin) — custom emitters and composition rules
