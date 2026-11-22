@@ -1,6 +1,6 @@
 import { CodeGenerator } from '../../codegen/generator.js';
 import type { GeneratorOptions } from '../../codegen/types.js';
-import { loadConfig } from '../config-loader.js';
+import { generatorOptionsFromConfig, loadConfig } from '../config-loader.js';
 
 export interface GenerateCommandOptions {
   /** Where to look for `lombok.config.*`. Default `process.cwd()`. */
@@ -19,10 +19,7 @@ export async function runGenerate(opts: GenerateCommandOptions = {}): Promise<{
   const log = opts.log ?? ((msg) => console.info(msg));
 
   const loaded = await loadConfig(opts.cwd);
-  const codegenOpts: Partial<GeneratorOptions> = {
-    ...(loaded?.config.codegen ?? {}),
-    ...opts.overrides,
-  };
+  const codegenOpts = generatorOptionsFromConfig(loaded?.config, opts.overrides);
 
   if (loaded) {
     log(`Loaded config from ${loaded.filepath}`);

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CONFIG_FILE_NAMES,
   findConfigFile,
+  generatorOptionsFromConfig,
   loadConfig,
   loadConfigFromFile,
 } from './config-loader.js';
@@ -109,5 +110,46 @@ describe('loadConfigFromFile', () => {
     const filepath = join(tmpDir, 'lombok.config.mjs');
     writeFileSync(filepath, `export default null;`);
     await expect(loadConfigFromFile(filepath)).rejects.toThrow(/valid config object/);
+  });
+
+  it('loads plugins listed in the config', async () => {
+    const filepath = join(tmpDir, 'lombok.config.mjs');
+    writeFileSync(
+      filepath,
+      `export default { plugins: [{ name: 'audit', emitters: [{ name: 'audit' }] }] };`,
+    );
+    const { config } = await loadConfigFromFile(filepath);
+    expect(config.plugins?.map((plugin) => plugin.name)).toEqual(['audit']);
+  });
+
+  it('rejects a non-array plugins entry', async () => {
+    const filepath = join(tmpDir, 'lombok.config.mjs');
+    writeFileSync(filepath, `export default { plugins: { name: 'audit' } };`);
+    await expect(loadConfigFromFile(filepath)).rejects.toThrow(/"plugins" must be an array/);
+  });
+
+  it('names the config file when a plugin is malformed', async () => {
+    const filepath = join(tmpDir, 'lombok.config.mjs');
+    writeFileSync(filepath, `export default { plugins: [{ emitters: [] }] };`);
+    await expect(loadConfigFromFile(filepath)).rejects.toThrow(
+      `Config file ${filepath}: Invalid Lombok plugin: "name" must be a non-empty string.`,
+    );
+  });
+});
+
+describe('generatorOptionsFromConfig', () => {
+  it('builds a fresh plugin registry from the config', () => {
+    const options = generatorOptionsFromConfig({
+      codegen: { outputDir: 'gen' },
+      plugins: [{ name: 'audit', emitters: [{ name: 'audit' }] }],
+    });
+    expect(options.outputDir).toBe('gen');
+    expect(options.plugins?.list()).toEqual(['audit']);
+    expect(options.plugins?.emitters().at(-1)?.name).toBe('audit');
+  });
+
+  it('lets overrides win and works without a config', () => {
+    expect(generatorOptionsFromConfig(undefined, { outputDir: 'cli' }).outputDir).toBe('cli');
+    expect(generatorOptionsFromConfig(undefined).plugins?.list()).toEqual([]);
   });
 });

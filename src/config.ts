@@ -1,3 +1,4 @@
+import type { LombokPlugin } from './codegen/plugins.js';
 import type { BackendKind } from './core/types.js';
 
 export interface LogConfig {
@@ -81,6 +82,8 @@ export interface LombokConfig {
   formatToString?: Partial<ToStringConfig>;
   validate?: Partial<ValidateConfig>;
   codegen?: Partial<CodegenConfig>;
+  /** Codegen plugins, applied in order after the built-in emitters. */
+  plugins?: readonly LombokPlugin[];
 }
 
 /**

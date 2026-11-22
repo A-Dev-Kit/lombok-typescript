@@ -1,6 +1,6 @@
 import { CodeGenerator } from '../../codegen/generator.js';
 import type { GeneratorOptions } from '../../codegen/types.js';
-import { loadConfig } from '../config-loader.js';
+import { generatorOptionsFromConfig, loadConfig } from '../config-loader.js';
 
 export interface WatchCommandOptions {
   cwd?: string;
@@ -13,11 +13,10 @@ export interface WatchCommandOptions {
 export async function runWatch(opts: WatchCommandOptions = {}): Promise<void> {
   const log = opts.log ?? ((msg) => console.info(msg));
   const loaded = await loadConfig(opts.cwd);
-  const codegenOpts: Partial<GeneratorOptions> = {
-    ...(loaded?.config.codegen ?? {}),
+  const codegenOpts = generatorOptionsFromConfig(loaded?.config, {
     ...opts.overrides,
     watch: true,
-  };
+  });
 
   if (loaded) {
     log(`Loaded config from ${loaded.filepath}`);

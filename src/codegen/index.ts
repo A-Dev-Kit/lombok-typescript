@@ -7,6 +7,19 @@
 export { CodeGenerator } from './generator.js';
 export { LombokTransformer } from './transformer.js';
 export { analyzeFile, analyzeClassByName, analyzeSourceString, analyzeClass } from './analyzer.js';
+export { BUILTIN_EMITTERS, EmitterRegistry } from './emitters/index.js';
+export type { CodegenEmitter, EmitContext } from './emitters/index.js';
+export {
+  PluginRegistry,
+  createPluginRegistry,
+  definePlugin,
+  getDefaultPluginRegistry,
+  registerLombokPlugin,
+  getLombokPlugin,
+  listLombokPlugins,
+  clearLombokPlugins,
+} from './plugins.js';
+export type { LombokPlugin, CompositionRule } from './plugins.js';
 
 export type {
   GeneratorOptions,

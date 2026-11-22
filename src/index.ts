@@ -30,5 +30,6 @@ export type {
   ValidateConfig,
   CodegenConfig,
 } from './config.js';
+export type { LombokPlugin } from './codegen/plugins.js';
 
 export { VERSION } from './version.js';

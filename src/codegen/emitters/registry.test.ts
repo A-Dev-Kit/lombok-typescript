@@ -10,8 +10,7 @@ function emit(source: string, emitters?: readonly CodegenEmitter[]) {
     '/proj/.lombok/src/sample.lombok.ts',
     analyzeSourceString(source),
     '/proj',
-    'lombok-typescript',
-    emitters,
+    { emitters },
   );
 }
 

@@ -9,13 +9,6 @@ class ExposedGenerator extends CodeGenerator {
   shouldProcessPublic(filePath: string): boolean {
     return this.shouldProcess(filePath);
   }
-
-  renderCompanionPublic(
-    sourcePath: string,
-    classes: Parameters<CodeGenerator['renderCompanion']>[1],
-  ) {
-    return this.renderCompanion(sourcePath, classes);
-  }
 }
 
 describe('CodeGenerator', () => {
@@ -246,7 +239,7 @@ class Live { id: string; name: string; }`,
     }, 10_000);
   });
 
-  describe('shouldProcess() and renderCompanion()', () => {
+  describe('shouldProcess()', () => {
     it('respects include and exclude globs', () => {
       const gen = new ExposedGenerator({
         include: ['src/**/*.ts'],
@@ -261,11 +254,6 @@ class Live { id: string; name: string; }`,
     it('allows all files when include is empty', () => {
       const gen = new ExposedGenerator({ include: [], exclude: [] });
       expect(gen.shouldProcessPublic(join(tmpDir, 'anywhere.ts'))).toBe(true);
-    });
-
-    it('renderCompanion returns a stub export', () => {
-      const gen = new ExposedGenerator();
-      expect(gen.renderCompanionPublic('src/x.ts', [])).toBe('export {};\n');
     });
   });
 
