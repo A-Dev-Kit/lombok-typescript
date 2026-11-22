@@ -6,13 +6,9 @@ import {
   defineMethodDecorator,
   defineGetterDecorator,
 } from '../../stage3/decorate.js';
-import {
-  codegenClassMarkerStage3,
-  factoryClassStage3,
-  createFromFactory,
-  getFactoryRegistry,
-  registerFactory,
-} from '../shared/factory.js';
+import { cleanupOptions, hookOptions, synchronizedOptions } from '../definitions/options.js';
+import { stage3ClassOrMember } from '../definitions/dispatch.js';
+import { codegenClassMarkerStage3, factoryClassStage3 } from '../shared/factory.js';
 import {
   memoizeMethodStage3,
   nonNullFieldStage3,
@@ -53,20 +49,12 @@ import { setterFieldStage3 } from '../shared/setter.js';
 import { utilityClassStage3 } from '../shared/utility-class.js';
 import { valueClassStage3 } from '../shared/value.js';
 import { withClassStage3, withFieldStage3 } from '../shared/with.js';
-import {
-  getStrategyFromRegistry,
-  getStrategyRegistry,
-  listStrategies,
-  registerStrategy,
-  strategyClassStage3,
-  StrategyRegistry,
-} from '../shared/strategy.js';
+import { strategyClassStage3 } from '../shared/strategy.js';
 import type { StateOptions } from '../shared/state.js';
 import { stateClassStage3 } from '../shared/state.js';
 import type { TransitionOptions } from '../shared/transition.js';
 import { transitionMethodStage3 } from '../shared/transition.js';
 import { commandClassStage3 } from '../shared/command.js';
-import { CommandHistory } from '../shared/command-history.js';
 import { mementoClassStage3, mementoExcludeFieldStage3 } from '../shared/memento.js';
 import {
   observableClassStage3,
@@ -96,11 +84,7 @@ import type { HookOptions } from '../shared/hook.js';
 import { hookMethodStage3 } from '../shared/hook.js';
 import { abstractFactoryClassStage3 } from '../shared/abstract-factory.js';
 import type { VisitorOptions } from '../shared/visitor.js';
-import {
-  getVisitableRegistry,
-  visitableClassStage3,
-  visitorClassStage3,
-} from '../shared/visitor.js';
+import { visitableClassStage3, visitorClassStage3 } from '../shared/visitor.js';
 import type { RetryOptions } from '../shared/retry.js';
 import type { DebounceOptions } from '../shared/debounce.js';
 import type { TraceOptions } from '../shared/trace.js';
@@ -183,22 +167,11 @@ export const Equals = defineClassDecorator((backend, value, context) =>
 );
 
 /** Immutable copy helpers — class or field level `with*` methods. */
-const withClassDec = defineClassDecorator(withClassStage3);
-const withFieldDec = defineFieldDecorator(withFieldStage3);
-
 export function With() {
-  return function decorator(
-    value: unknown,
-    context: ClassDecoratorContext | ClassFieldDecoratorContext,
-  ): unknown {
-    if (context.kind === 'class') {
-      return withClassDec(
-        value as new (...args: unknown[]) => unknown,
-        context as ClassDecoratorContext,
-      );
-    }
-    return withFieldDec(value as undefined, context as ClassFieldDecoratorContext);
-  };
+  return stage3ClassOrMember(
+    defineClassDecorator(withClassStage3),
+    defineFieldDecorator(withFieldStage3),
+  );
 }
 
 /** Field getter — codegen generates `getField()`. */
@@ -209,19 +182,10 @@ export const Setter = defineFieldDecorator(setterFieldStage3);
 
 /** Logs method entry via the configured provider (default `console`). */
 export function Log(options: LogOptions = {}) {
-  return function decorator(
-    value: unknown,
-    context: ClassDecoratorContext | ClassMethodDecoratorContext,
-  ): unknown {
-    if (context.kind === 'class') {
-      return defineClassDecorator((backend, ctor, ctx) =>
-        logClassStage3(backend, ctor, ctx, options),
-      )(value as new (...args: unknown[]) => unknown, context as ClassDecoratorContext);
-    }
-    return defineMethodDecorator((backend, method, ctx) =>
-      logMethodStage3(backend, method, ctx, options),
-    )(value as (...args: unknown[]) => unknown, context as ClassMethodDecoratorContext);
-  };
+  return stage3ClassOrMember<ClassMethodDecoratorContext>(
+    defineClassDecorator((backend, ctor, ctx) => logClassStage3(backend, ctor, ctx, options)),
+    defineMethodDecorator((backend, method, ctx) => logMethodStage3(backend, method, ctx, options)),
+  );
 }
 
 /** Fluent/chained accessor style for generated setters. */
@@ -252,8 +216,7 @@ export function Delegate(...methods: string[]) {
 
 /** Auto-close a field at `[Symbol.dispose]()`. Default method `'close'`; also usable with `using`. */
 export function Cleanup(nameOrOptions: string | CleanupOptions = {}) {
-  const options: CleanupOptions =
-    typeof nameOrOptions === 'string' ? { method: nameOrOptions } : nameOrOptions;
+  const options = cleanupOptions(nameOrOptions);
   return defineFieldDecorator((backend, context) => cleanupFieldStage3(backend, context, options));
 }
 
@@ -427,10 +390,9 @@ export function TemplateMethod(options: TemplateMethodOptions) {
 
 /** Marks a method as a template hook step. */
 export function Hook(options?: Partial<HookOptions>) {
-  return defineMethodDecorator((backend, value, context) => {
-    const name = options?.name ?? String(context.name);
-    hookMethodStage3(backend, value, context, { name });
-  });
+  return defineMethodDecorator((backend, value, context) =>
+    hookMethodStage3(backend, value, context, hookOptions(options, context.name)),
+  );
 }
 
 /** Helper scaffold — codegen emits abstract product factory methods. */
@@ -458,7 +420,7 @@ export function Retry(options: RetryOptions = {}) {
 
 /** Async mutex: overlapping calls queue FIFO. Instance methods share `'$lock'` by default. */
 export function Synchronized(nameOrOptions: string | SynchronizedOptions = {}) {
-  const options = typeof nameOrOptions === 'string' ? { name: nameOrOptions } : nameOrOptions;
+  const options = synchronizedOptions(nameOrOptions);
   return defineMethodDecorator((backend, value, context) =>
     synchronizedMethodStage3(backend, value, context, options),
   );
@@ -477,37 +439,23 @@ export function Throttle(intervalMs: number) {
 }
 
 export function Trace(options: TraceOptions = {}) {
-  return function decorator(
-    value: unknown,
-    context: ClassDecoratorContext | ClassMethodDecoratorContext,
-  ): unknown {
-    if (context.kind === 'class') {
-      return defineClassDecorator((backend, ctor, ctx) =>
-        traceClassStage3(backend, ctor, ctx, options),
-      )(value as new (...args: unknown[]) => unknown, context as ClassDecoratorContext);
-    }
-    return defineMethodDecorator((backend, method, ctx) =>
+  return stage3ClassOrMember<ClassMethodDecoratorContext>(
+    defineClassDecorator((backend, ctor, ctx) => traceClassStage3(backend, ctor, ctx, options)),
+    defineMethodDecorator((backend, method, ctx) =>
       traceMethodStage3(backend, method, ctx, options),
-    )(value as (...args: unknown[]) => unknown, context as ClassMethodDecoratorContext);
-  };
+    ),
+  );
 }
 
 export const DeepFreeze = defineClassDecorator(deepFreezeClassStage3);
 
 export function Validate(schema: unknown, options?: ValidateOptions) {
-  return function decorator(
-    value: unknown,
-    context: ClassDecoratorContext | ClassFieldDecoratorContext,
-  ): unknown {
-    if (context.kind === 'class') {
-      return defineClassDecorator((backend, ctor, ctx) =>
-        validateClassStage3(backend, ctor, ctx, schema, options),
-      )(value as new (...args: unknown[]) => unknown, context as ClassDecoratorContext);
-    }
-    return defineFieldDecorator((backend, ctx) =>
-      validateFieldStage3(backend, ctx, schema, options),
-    )(undefined, context as ClassFieldDecoratorContext);
-  };
+  return stage3ClassOrMember(
+    defineClassDecorator((backend, ctor, ctx) =>
+      validateClassStage3(backend, ctor, ctx, schema, options),
+    ),
+    defineFieldDecorator((backend, ctx) => validateFieldStage3(backend, ctx, schema, options)),
+  );
 }
 
 const serializableClassDec = defineClassDecorator(serializableClassStage3);
@@ -579,15 +527,4 @@ export function NullObject(options: NullObjectOptions) {
   );
 }
 
-export {
-  createFromFactory,
-  getFactoryRegistry,
-  registerFactory,
-  StrategyRegistry,
-  getStrategyFromRegistry,
-  getStrategyRegistry,
-  listStrategies,
-  registerStrategy,
-  CommandHistory,
-  getVisitableRegistry,
-};
+export * from '../definitions/registries.js';
