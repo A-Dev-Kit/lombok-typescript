@@ -97,8 +97,6 @@ const DECORATOR_FACTORIES = [
   'Throttle',
   'Trace',
   'Validate',
-  'SerializableAlias',
-  'SerializableTransform',
   'Adapter',
   'Facade',
   'NullObject',

@@ -66,14 +66,11 @@ export function getFieldDefaultsOptions(
   return { level: 'public', makeFinal: false };
 }
 
-export function hasFluentAccessors(info: ClassInfo): boolean {
+export function hasChainedAccessors(info: ClassInfo): boolean {
   const dec = info.decorators.find((d) => d.name === 'Accessors');
   if (!dec) return false;
   const [first] = dec.arguments;
-  if (typeof first === 'string') {
-    return first.includes('chain') || first.includes('fluent');
-  }
-  return false;
+  return typeof first === 'string' && first.includes('chain');
 }
 
 export function getDelegateMethods(field: FieldInfo): string[] {

@@ -56,9 +56,10 @@ describe('shared markers and phase2 logic', () => {
 
   it('accessors and fieldDefaults normalize options', () => {
     class C {}
-    accessorsClassLegacy(legacyBackend, C, { fluent: true });
+    accessorsClassLegacy(legacyBackend, C, { chain: true });
     fieldDefaultsClassLegacy(legacyBackend, C, { makeFinal: true });
-    expect(normalizeAccessorsOptions({ fluent: true }).chain).toBe(true);
+    expect(normalizeAccessorsOptions({ chain: true }).chain).toBe(true);
+    expect(normalizeAccessorsOptions().chain).toBe(false);
     expect(normalizeFieldDefaultsOptions({}).makeFinal).toBe(false);
   });
 

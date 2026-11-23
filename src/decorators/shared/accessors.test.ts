@@ -43,9 +43,9 @@ describe('@Accessors (legacy)', () => {
     expect(User).toBeDefined();
   });
 
-  it('emits @Getter/@Setter with fluent @Accessors', () => {
+  it('emits @Getter/@Setter with chained @Accessors', () => {
     const classes = analyzeSourceString(`
-      @Accessors({ fluent: true })
+      @Accessors({ chain: true })
       class Account {
         @Getter @Setter balance: number;
       }

@@ -1,12 +1,12 @@
 import type { ClassInfo, FieldInfo } from '../types.js';
 import { getterName, setterName } from './naming.js';
-import { hasFluentAccessors } from './decorator-queries.js';
+import { hasChainedAccessors } from './decorator-queries.js';
 import { wantsGetter, wantsSetter } from './field-selection.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 
 function setterReturnType(info: ClassInfo): string {
-  return hasFluentAccessors(info) ? info.name : 'void';
+  return hasChainedAccessors(info) ? info.name : 'void';
 }
 
 function emitGetterFn(info: ClassInfo, field: FieldInfo): string {
@@ -19,7 +19,7 @@ function ${info.name}_${g}(this: ${info.name}): ${field.type} {
 
 function emitSetterFn(info: ClassInfo, field: FieldInfo): string {
   const s = setterName(field.name);
-  const ret = hasFluentAccessors(info) ? `return this;` : '';
+  const ret = hasChainedAccessors(info) ? `return this;` : '';
   return `
 function ${info.name}_${s}(this: ${info.name}, value: ${field.type}): ${setterReturnType(info)} {
   this.${field.name} = value;

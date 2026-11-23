@@ -7,7 +7,7 @@ import {
   getDelegateMethods,
   getFieldDefaultsOptions,
   getHookMethodNames,
-  hasFluentAccessors,
+  hasChainedAccessors,
   needsBuilderValidation,
   parseDecoratorArrayArg,
   parseDecoratorObjectArg,
@@ -56,12 +56,12 @@ describe('emitter helpers (phase 2)', () => {
     expect(getFieldDefaultsOptions(info!)).toEqual({ level: 'public', makeFinal: false });
   });
 
-  it('hasFluentAccessors detects fluent string config', () => {
+  it('hasChainedAccessors ignores the removed fluent option', () => {
     const [info] = analyzeSourceString(`
       @Accessors({ fluent: true })
       class User { name: string; }
     `);
-    expect(hasFluentAccessors(info!)).toBe(true);
+    expect(hasChainedAccessors(info!)).toBe(false);
   });
 
   it('parses FieldDefaults decorator arguments', () => {
@@ -73,20 +73,20 @@ describe('emitter helpers (phase 2)', () => {
     expect(effectiveReadonly(info!, info!.fields[0]!)).toBe(true);
   });
 
-  it('detects fluent accessors', () => {
+  it('detects chained accessors', () => {
     const [info] = analyzeSourceString(`
       @Accessors({ chain: true })
       class User { @Setter name: string; }
     `);
-    expect(hasFluentAccessors(info!)).toBe(true);
+    expect(hasChainedAccessors(info!)).toBe(true);
   });
 
-  it('hasFluentAccessors returns false without chain/fluent args', () => {
+  it('hasChainedAccessors returns false without a chain argument', () => {
     const [info] = analyzeSourceString(`
       @Accessors()
       class Plain { name: string; }
     `);
-    expect(hasFluentAccessors(info!)).toBe(false);
+    expect(hasChainedAccessors(info!)).toBe(false);
   });
 
   it('parses delegate method names from field decorator', () => {

@@ -21,6 +21,6 @@ class BuilderStyle {
 }
 ```
 
-## Deprecated: `fluent`
+## Removed: `fluent`
 
-`{ fluent: true }` is a 1.x alias for `{ chain: true }`. It is deprecated since 1.12.0 and will be removed in 2.0. Java Lombok's `fluent` means something else (it drops the `get`/`set` prefix), so the alias is misleading. Using it emits a one-time `DeprecationWarning` with code `LOMBOK_TS_DEP001`, which is silent when `NODE_ENV=production`.
+2.0 removed the 1.x `{ fluent: true }` alias. Use `{ chain: true }`. Java Lombok's `fluent` drops the `get`/`set` prefix instead, so the alias was misleading. See [Migrating to v2](/guide/migrating-to-v2).

@@ -3,8 +3,13 @@ import { hasClassDecorator } from './decorator-queries.js';
 import { present } from './text.js';
 import type { CodegenEmitter } from './types.js';
 
+/** `@Serializable.Exclude` and friends; the analyzer records the last name segment. */
+function fieldDecorator(field: FieldInfo, name: 'Exclude' | 'Alias' | 'Transform') {
+  return field.decorators.find((d) => d.name === name);
+}
+
 function isSerializableExcluded(field: FieldInfo): boolean {
-  return field.decorators.some((d) => d.name === 'SerializableExclude' || d.name === 'Exclude');
+  return fieldDecorator(field, 'Exclude') !== undefined;
 }
 
 function serializableFields(info: ClassInfo): FieldInfo[] {
@@ -12,7 +17,7 @@ function serializableFields(info: ClassInfo): FieldInfo[] {
 }
 
 function fieldAlias(field: FieldInfo): string | undefined {
-  const alias = field.decorators.find((d) => d.name === 'SerializableAlias' || d.name === 'Alias');
+  const alias = fieldDecorator(field, 'Alias');
   return alias?.arguments[0] ? String(alias.arguments[0]).replace(/^['"]|['"]$/g, '') : undefined;
 }
 
@@ -21,7 +26,7 @@ function jsonKey(field: FieldInfo): string {
 }
 
 function hasSerializableTransform(field: FieldInfo): boolean {
-  return field.decorators.some((d) => d.name === 'SerializableTransform' || d.name === 'Transform');
+  return fieldDecorator(field, 'Transform') !== undefined;
 }
 
 export function emitSerializableMethods(info: ClassInfo): string {
@@ -53,9 +58,7 @@ export function emitSerializableMethods(info: ClassInfo): string {
   const transformLiterals = fields
     .filter((f) => hasSerializableTransform(f))
     .map((f) => {
-      const transformArg =
-        f.decorators.find((d) => d.name === 'SerializableTransform' || d.name === 'Transform')
-          ?.arguments[0] ?? '{}';
+      const transformArg = fieldDecorator(f, 'Transform')?.arguments[0] ?? '{}';
       return `'${f.name}': ${transformArg}`;
     });
 

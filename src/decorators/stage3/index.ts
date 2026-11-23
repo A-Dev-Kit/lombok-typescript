@@ -1,4 +1,3 @@
-import { Deprecations, warnDeprecated } from '../../core/deprecation.js';
 import { MetadataKeys } from '../../core/metadata-keys.js';
 import {
   defineClassDecorator,
@@ -188,7 +187,7 @@ export function Log(options: LogOptions = {}) {
   );
 }
 
-/** Fluent/chained accessor style for generated setters. */
+/** Generated setters return `this` when `chain: true`. */
 export function Accessors(options: AccessorsOptions = {}) {
   return defineClassDecorator((backend, value, context) =>
     accessorsClassStage3(backend, value, context, options),
@@ -474,21 +473,6 @@ function serializableTransform(
   return defineFieldDecorator((backend, context) => {
     serializableTransformFieldStage3(backend, context, transform);
   });
-}
-
-/** @deprecated Use `@Serializable.Alias(...)`. Removed in 2.0. */
-export function SerializableAlias(alias: string) {
-  warnDeprecated(Deprecations.SERIALIZABLE_ALIAS);
-  return serializableAlias(alias);
-}
-
-/** @deprecated Use `@Serializable.Transform(...)`. Removed in 2.0. */
-export function SerializableTransform(
-  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- tsup DTS rollup requires import() type here
-  transform: import('../shared/serializable.js').SerializableTransform,
-) {
-  warnDeprecated(Deprecations.SERIALIZABLE_TRANSFORM);
-  return serializableTransform(transform);
 }
 
 export const Serializable = Object.assign(serializableClassDec, {
