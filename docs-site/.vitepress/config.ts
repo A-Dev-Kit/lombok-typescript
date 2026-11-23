@@ -28,6 +28,7 @@ export default defineConfig({
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'CLI', link: '/guide/cli' },
           { text: 'Writing a plugin', link: '/guide/writing-a-plugin' },
+          { text: 'Migrating to v2', link: '/guide/migrating-to-v2' },
           { text: 'Examples', link: '/guide/examples' },
           { text: 'CommonJS and Serverless', link: '/guide/commonjs-and-serverless' },
           { text: 'NestJS integration', link: '/guide/nestjs-integration' },
