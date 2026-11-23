@@ -37,10 +37,10 @@ flowchart TB
 
 ## Two decorator standards
 
-| Backend | Import                     | When                                                        |
-| ------- | -------------------------- | ----------------------------------------------------------- |
-| Legacy  | `lombok-typescript/legacy` | `experimentalDecorators: true` (NestJS, TypeORM)            |
-| Stage 3 | `lombok-typescript/stage3` | `experimentalDecorators: false` (TS 5.0+ native decorators) |
+| Backend | Import                     | When                                                           |
+| ------- | -------------------------- | -------------------------------------------------------------- |
+| Legacy  | `lombok-typescript/legacy` | `experimentalDecorators: true` (NestJS, TypeORM)               |
+| Stage 3 | `lombok-typescript/stage3` | `experimentalDecorators: false` (native ECMAScript decorators) |
 
 The same decorator names work in both backends; pick one per project.
 

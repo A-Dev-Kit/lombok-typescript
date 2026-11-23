@@ -1,6 +1,6 @@
 /**
  * Stage 3 decorator backend, for the modern ECMAScript decorator standard
- * (TS 5.0+, with `experimentalDecorators` set to false or unset).
+ * (`experimentalDecorators` set to false or unset).
  *
  * No `reflect-metadata` here. Each decorator's `context.metadata` holds
  * per-class storage, accessible at runtime as `MyClass[Symbol.metadata]`.

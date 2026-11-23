@@ -1,6 +1,6 @@
 # NestJS integration
 
-NestJS support is **built into the core package** and exposed through the `lombok-typescript/nestjs` entry point. `@nestjs/common` and `@nestjs/core` are **optional peer dependencies** — nothing Nest-related is pulled in unless you import this subpath, so plain-TS users never see NestJS in their dependency tree. Supported majors: NestJS 10, 11 and 12.
+NestJS support is **built into the core package** and exposed through the `lombok-typescript/nestjs` entry point. `@nestjs/common` and `@nestjs/core` are **optional peer dependencies** — nothing Nest-related is pulled in unless you import this subpath, so plain-TS users never see NestJS in their dependency tree. Supported majors: NestJS 11 and 12.
 
 ## Install
 
