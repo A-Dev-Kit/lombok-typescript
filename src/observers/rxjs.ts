@@ -1,6 +1,8 @@
 import { Observable } from 'rxjs';
 import type { ObservableInstance } from '../decorators/shared/observable.js';
 
+export type { ObservableInstance };
+
 /**
  * Bridge a `@Observable` property to an RxJS `Observable`.
  * Requires `rxjs` as a peer dependency.

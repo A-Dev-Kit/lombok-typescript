@@ -80,6 +80,7 @@ export {
   IterateOver,
   Flyweight,
   Pool,
+  Multiton,
   Composite,
   Proxy,
   Wraps,
@@ -114,6 +115,7 @@ export type {
 export { getGoFMarkerMetadata } from '../decorators/shared/markers-gof.js';
 export type { PoolOptions, Pooled } from '../decorators/shared/pool.js';
 export { PoolExhaustedError } from '../decorators/shared/pool.js';
+export type { MultitonClass, MultitonOptions } from '../decorators/shared/multiton.js';
 export type { SynchronizedOptions } from '../decorators/shared/synchronized.js';
 export { SynchronizedTimeoutError } from '../decorators/shared/synchronized.js';
 export type { CleanupOptions } from '../decorators/shared/cleanup.js';
@@ -134,6 +136,7 @@ export type {
   RequiredArgsConstructorOptions,
   RequiredArgsConstructorAccess,
 } from '../decorators/shared/required-args-constructor.js';
+export type * from '../decorators/shared/public-types.js';
 
 /** Read the Stage 3 `Symbol.metadata` object from a class, if present. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

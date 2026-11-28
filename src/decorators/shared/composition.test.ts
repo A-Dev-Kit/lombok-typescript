@@ -92,6 +92,26 @@ describe('composition rules', () => {
     expect(() => validateAllClassCompositions(classes)).not.toThrow();
   });
 
+  it.each(['Singleton', 'Prototype', 'Pool'])('rejects @Multiton with @%s', (other) => {
+    const [info] = analyzeSourceString(`
+      @Multiton()
+      @${other}
+      class Svc {}
+    `);
+    expect(() => validateClassComposition(info!)).toThrow(
+      `Class "Svc": @Multiton and @${other} cannot be used together.`,
+    );
+  });
+
+  it('allows @Multiton with codegen decorators such as @ToString', () => {
+    const [info] = analyzeSourceString(`
+      @Multiton()
+      @ToString
+      class Region { code = ''; }
+    `);
+    expect(() => validateClassComposition(info!)).not.toThrow();
+  });
+
   it('allows @AllArgsConstructor alone and with @Builder', () => {
     const classes = analyzeSourceString(`
       @AllArgsConstructor()

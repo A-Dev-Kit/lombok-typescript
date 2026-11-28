@@ -3,6 +3,8 @@ import {
   Composite,
   Flyweight,
   Hook,
+  Multiton,
+  type MultitonClass,
   Pool,
   type Pooled,
   Proxy,
@@ -32,6 +34,13 @@ export class Buffer {
   }
 }
 export const BufferPool = Buffer as Pooled<typeof Buffer>;
+
+/** Keyed singletons — one client per region via `getInstance(key, ...ctorArgs)`. */
+@Multiton()
+export class RegionClient {
+  constructor(public readonly baseUrl = '') {}
+}
+export const Regions = RegionClient as MultitonClass<typeof RegionClient>;
 
 @Composite
 export class FileNode {

@@ -12,6 +12,10 @@ export const CONFLICTING_CLASS_DECORATOR_PAIRS: readonly (readonly [string, stri
   ['NoArgsConstructor', 'Value'],
   ['RequiredArgsConstructor', 'Data'],
   ['RequiredArgsConstructor', 'Value'],
+  // Each of these takes over instance creation; see `lifecycle-exclusivity.ts`.
+  ['Multiton', 'Singleton'],
+  ['Multiton', 'Prototype'],
+  ['Multiton', 'Pool'],
 ];
 
 export function classHasDecorator(info: Pick<ClassInfo, 'decorators'>, name: string): boolean {

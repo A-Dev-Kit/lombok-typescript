@@ -1,6 +1,6 @@
 # NestJS integration
 
-NestJS support is **built into the core package** and exposed through the `lombok-typescript/nestjs` entry point. `@nestjs/common` and `@nestjs/core` are **optional peer dependencies** — nothing Nest-related is pulled in unless you import this subpath, so plain-TS users never see NestJS in their dependency tree.
+NestJS support is **built into the core package** and exposed through the `lombok-typescript/nestjs` entry point. `@nestjs/common` and `@nestjs/core` are **optional peer dependencies** — nothing Nest-related is pulled in unless you import this subpath, so plain-TS users never see NestJS in their dependency tree. Supported majors: NestJS 10, 11 and 12.
 
 ## Install
 
@@ -44,6 +44,7 @@ Runnable example: [examples/nestjs](https://github.com/A-Dev-Kit/lombok-typescri
 | `@Singleton`                | `DEFAULT`                       | One instance per Nest container               |
 | `@Memoize` / `@MemoizeNest` | `REQUEST` for per-request cache | Singleton + memoize can leak request data     |
 | `@Flyweight`                | `DEFAULT`                       | Pool is process-wide                          |
+| `@Multiton`                 | `DEFAULT`                       | Key per tenant/region, never per request      |
 | `@Retry` / `@RetryNest`     | `DEFAULT`                       | Method-level; use interceptors for HTTP retry |
 
 ## Interceptors

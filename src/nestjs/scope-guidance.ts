@@ -26,6 +26,12 @@ export const NEST_SCOPE_GUIDANCE: readonly ScopeGuidanceRow[] = [
       'Shared pool is process-wide; avoid storing request-specific state in flyweight instances.',
   },
   {
+    decorator: '@Multiton',
+    defaultScope: 'DEFAULT',
+    notes:
+      'Keyed instances are process-wide; key per tenant or region, not per request, and clearInstances(key) when one is retired.',
+  },
+  {
     decorator: '@Retry / @RetryNest',
     defaultScope: 'DEFAULT',
     notes:
