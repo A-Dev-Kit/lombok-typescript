@@ -10,6 +10,8 @@ export const CONFLICTING_CLASS_DECORATOR_PAIRS: readonly (readonly [string, stri
   // `@Data` and `@Value` already emit a constructor via `emitDataConstructor`.
   ['NoArgsConstructor', 'Data'],
   ['NoArgsConstructor', 'Value'],
+  ['RequiredArgsConstructor', 'Data'],
+  ['RequiredArgsConstructor', 'Value'],
 ];
 
 export function classHasDecorator(info: Pick<ClassInfo, 'decorators'>, name: string): boolean {

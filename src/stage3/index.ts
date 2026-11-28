@@ -54,6 +54,7 @@ export {
   ExtensionMethod,
   AllArgsConstructor,
   NoArgsConstructor,
+  RequiredArgsConstructor,
   EqualsExclude,
   BuilderDefault,
   Singular,
@@ -129,6 +130,10 @@ export type {
   NoArgsConstructorOptions,
   NoArgsConstructorAccess,
 } from '../decorators/shared/no-args-constructor.js';
+export type {
+  RequiredArgsConstructorOptions,
+  RequiredArgsConstructorAccess,
+} from '../decorators/shared/required-args-constructor.js';
 
 /** Read the Stage 3 `Symbol.metadata` object from a class, if present. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

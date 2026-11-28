@@ -72,6 +72,7 @@ export const MetadataKeys = {
   EXTENSION_METHOD: `${PREFIX}extensionMethod`,
   ALL_ARGS_CONSTRUCTOR: `${PREFIX}allArgsConstructor`,
   NO_ARGS_CONSTRUCTOR: `${PREFIX}noArgsConstructor`,
+  REQUIRED_ARGS_CONSTRUCTOR: `${PREFIX}requiredArgsConstructor`,
 
   // Method-level
   MEMOIZE: `${PREFIX}memoize`,

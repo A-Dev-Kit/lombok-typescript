@@ -21,6 +21,7 @@ const CODEGEN_CLASS_DECORATORS = [
   'Serializable',
   'AllArgsConstructor',
   'NoArgsConstructor',
+  'RequiredArgsConstructor',
 ] as const;
 
 export function hasCodegenClassDecorator(info: ClassInfo): boolean {

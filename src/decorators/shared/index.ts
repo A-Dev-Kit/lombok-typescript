@@ -32,3 +32,11 @@ export {
   type NoArgsConstructorAccess,
   type NoArgsConstructorMetadata,
 } from './no-args-constructor.js';
+export {
+  requiredArgsConstructorClassLegacy,
+  requiredArgsConstructorClassStage3,
+  DEFAULT_REQUIRED_ARGS_STATIC_NAME,
+  type RequiredArgsConstructorOptions,
+  type RequiredArgsConstructorAccess,
+  type RequiredArgsConstructorMetadata,
+} from './required-args-constructor.js';

@@ -38,6 +38,10 @@ import {
   noArgsConstructorClassLegacy,
   type NoArgsConstructorOptions,
 } from '../shared/no-args-constructor.js';
+import {
+  requiredArgsConstructorClassLegacy,
+  type RequiredArgsConstructorOptions,
+} from '../shared/required-args-constructor.js';
 import { delegateFieldLegacy, parseDelegateMethods } from '../shared/delegate.js';
 import { singularFieldLegacy } from '../shared/singular.js';
 import { equalsClassLegacy, equalsExcludeFieldLegacy } from '../shared/equals.js';
@@ -291,6 +295,21 @@ export function AllArgsConstructor(options: AllArgsConstructorOptions = {}): Cla
 export function NoArgsConstructor(options: NoArgsConstructorOptions = {}): ClassDecorator {
   return defineClassDecorator((backend, target) =>
     noArgsConstructorClassLegacy(backend, target, options),
+  );
+}
+
+/**
+ * Codegen a static factory taking only the required fields: `readonly` or
+ * `@NonNull` instance fields with no initializer, in declaration order. The
+ * TypeScript analogue of Java Lombok's `@RequiredArgsConstructor` (`final`
+ * maps to `readonly`). Additive, not a constructor rewrite. Default factory
+ * name is `requiredArgs`; pass `{ staticName: 'of' }` for `Class.of(...)`.
+ */
+export function RequiredArgsConstructor(
+  options: RequiredArgsConstructorOptions = {},
+): ClassDecorator {
+  return defineClassDecorator((backend, target) =>
+    requiredArgsConstructorClassLegacy(backend, target, options),
   );
 }
 
