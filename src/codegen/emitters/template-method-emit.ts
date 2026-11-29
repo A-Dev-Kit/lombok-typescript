@@ -4,7 +4,9 @@ import {
   getTemplateMethodName,
   getTemplateMethodSteps,
   hasClassDecorator,
-} from './helpers.js';
+} from './decorator-queries.js';
+import { present } from './text.js';
+import type { CodegenEmitter } from './types.js';
 
 export function emitTemplateMethodFn(info: ClassInfo): string {
   if (!hasClassDecorator(info, 'TemplateMethod')) return '';
@@ -31,3 +33,12 @@ export function emitTemplateMethodApplyAssignment(info: ClassInfo): string | und
   const templateName = getTemplateMethodName(info);
   return `prototype.${templateName} = ${info.name}_${templateName};`;
 }
+
+/** `@TemplateMethod`: the template method that calls each `@Hook` step in order. */
+export const templateMethodEmitter: CodegenEmitter = {
+  name: 'templateMethod',
+  declarations: (info) => present(emitTemplateMethodFn(info)),
+  applyStatements: (info) => present(emitTemplateMethodApplyAssignment(info)),
+  interfaceMembers: (info) =>
+    hasClassDecorator(info, 'TemplateMethod') ? [`${getTemplateMethodName(info)}(): void;`] : [],
+};

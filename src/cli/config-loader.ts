@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { bundleRequire } from 'bundle-require';
+import { assertPluginShape, createPluginRegistry } from '../codegen/plugins.js';
+import type { GeneratorOptions } from '../codegen/types.js';
 import type { LombokConfig } from '../config.js';
 
 /** Config file names searched in order; first match wins. */
@@ -57,5 +59,35 @@ export async function loadConfigFromFile(filepath: string): Promise<{
         `Make sure it has a default export of \`defineConfig({...})\`.`,
     );
   }
+  assertConfigPlugins(filepath, (candidate as { plugins?: unknown }).plugins);
   return { filepath, config: candidate as LombokConfig };
+}
+
+function assertConfigPlugins(filepath: string, plugins: unknown): void {
+  if (plugins === undefined) return;
+  if (!Array.isArray(plugins)) {
+    throw new Error(`Config file ${filepath}: "plugins" must be an array.`);
+  }
+  for (const plugin of plugins) {
+    try {
+      assertPluginShape(plugin);
+    } catch (error) {
+      throw new Error(`Config file ${filepath}: ${(error as Error).message}`, { cause: error });
+    }
+  }
+}
+
+/**
+ * Codegen options for a CLI run: the config's `codegen` section, a plugin
+ * registry built from its `plugins`, then `overrides`.
+ */
+export function generatorOptionsFromConfig(
+  config: LombokConfig | undefined,
+  overrides: Partial<GeneratorOptions> = {},
+): Partial<GeneratorOptions> {
+  return {
+    ...config?.codegen,
+    plugins: createPluginRegistry(config?.plugins),
+    ...overrides,
+  };
 }

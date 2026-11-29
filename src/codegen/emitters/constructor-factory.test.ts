@@ -5,7 +5,7 @@ import {
   assertDistinctFactoryNames,
   emitFactoryApplyAssignment,
   emitFactoryFn,
-  emitFactoryNamespaceLines,
+  emitFactoryNamespace,
   factoryDecoratorArg,
   instanceFields,
   NO_ARGS_SPEC,
@@ -60,8 +60,18 @@ describe('constructor-factory', () => {
     expect(emitFactoryApplyAssignment(info, ALL_ARGS_SPEC)).toContain(
       'allArgs(x: number, label?: string): A',
     );
-    expect(emitFactoryNamespaceLines(info, ALL_ARGS_SPEC)[1]).toBe(
-      '    export function allArgs(x: number, label?: string): A;',
+    expect(emitFactoryNamespace(info, ALL_ARGS_SPEC)).toEqual([
+      'namespace A {\n  export function allArgs(x: number, label?: string): A;\n}',
+    ]);
+  });
+
+  it('widens an optional field that precedes a required one to `| undefined`', () => {
+    const info = single(`
+      @AllArgsConstructor()
+      class A { nickname?: string; id: string; note?: string; }
+    `);
+    expect(emitFactoryFn(info, ALL_ARGS_SPEC)).toContain(
+      'function A_allArgs(nickname: string | undefined, id: string, note?: string): A',
     );
   });
 

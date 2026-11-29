@@ -21,6 +21,17 @@ node ../../dist/cli/index.js generate
 pnpm exec tsc --noEmit
 ```
 
+## plugin-custom-emitter
+
+**Path:** [examples/plugin-custom-emitter](https://github.com/A-Dev-Kit/lombok-typescript/tree/main/examples/plugin-custom-emitter)
+
+A codegen plugin that adds `@Diffable`. Its emitter generates `diff(other)`, which lists the fields whose values differ. CI generates, builds and runs it on every PR. The walkthrough is in [Writing a plugin](/guide/writing-a-plugin).
+
+```bash
+cd examples/plugin-custom-emitter
+pnpm run generate && pnpm run build && pnpm run start
+```
+
 ## commonjs-serverless
 
 **Path:** [examples/commonjs-serverless](https://github.com/A-Dev-Kit/lombok-typescript/tree/main/examples/commonjs-serverless)

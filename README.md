@@ -9,7 +9,7 @@
 [![codecov](https://codecov.io/gh/A-Dev-Kit/lombok-typescript/graph/badge.svg)](https://codecov.io/gh/A-Dev-Kit/lombok-typescript)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/A-Dev-Kit/lombok-typescript/badge)](https://scorecard.dev/viewer/?uri=github.com/A-Dev-Kit/lombok-typescript)
 [![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0+-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6%20%7C%207-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-007ec6.svg)](./LICENSE)
 
 [![bundle size](https://img.shields.io/bundlephobia/minzip/lombok-typescript?label=bundle%20size&color=007ec6)](https://bundlephobia.com/package/lombok-typescript)

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nonNullParameterLegacy, wrapMethodWithNonNullParams } from './non-null.js';
 import { legacyBackend } from '../../legacy/backend.js';
 import { codegenClassMarkerLegacy, getFactoryRegistry } from './factory.js';
-import { memoizeMethodLegacy } from './memoize-logic.js';
+import { memoizeMethodLegacy } from './memoize.js';
 
 describe('shared decorator helpers', () => {
   it('nonNullParameterLegacy stores parameter index', () => {

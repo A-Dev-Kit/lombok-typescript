@@ -1,5 +1,7 @@
 import type { ClassInfo } from '../types.js';
-import { getAbstractFactoryProducts, hasClassDecorator } from './helpers.js';
+import { getAbstractFactoryProducts, hasClassDecorator } from './decorator-queries.js';
+import { present } from './text.js';
+import type { CodegenEmitter } from './types.js';
 
 export function emitAbstractFactoryMixin(info: ClassInfo): string {
   if (!hasClassDecorator(info, 'AbstractFactory')) return '';
@@ -22,6 +24,10 @@ ${methods}
 }`.trim();
 }
 
-export function emitAbstractFactoryApplyAssignment(_info: ClassInfo): string | undefined {
-  return undefined;
-}
+/** `@AbstractFactory`: an abstract `<Class>Mixin` with one `create<Product>()` per product. */
+export const abstractFactoryEmitter: CodegenEmitter = {
+  name: 'abstractFactory',
+  declarations: (info) => present(emitAbstractFactoryMixin(info)),
+  sourceTypeImports: (info) =>
+    hasClassDecorator(info, 'AbstractFactory') ? getAbstractFactoryProducts(info) : [],
+};

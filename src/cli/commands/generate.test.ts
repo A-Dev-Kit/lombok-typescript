@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -50,6 +50,31 @@ describe('runGenerate', () => {
     expect(result.outputDir).toBe('gen-out');
     expect(result.generatedCount).toBe(1);
     expect(logs.join('\n')).toContain('Loaded config from');
+  });
+
+  it('runs emitters from plugins listed in the config', async () => {
+    mkdirSync('src', { recursive: true });
+    writeFileSync('src/invoice.ts', '@Audited\nexport class Invoice {}', 'utf8');
+    writeFileSync(
+      'lombok.config.mjs',
+      `export default {
+        codegen: { include: ['src/**/*.ts'], tsConfigPath: 'no-such.json' },
+        plugins: [{
+          name: 'audit',
+          emitters: [{
+            name: 'audit',
+            declarations: (info) => [\`export const \${info.name}_audited = true;\`],
+          }],
+        }],
+      };`,
+      'utf8',
+    );
+
+    await runGenerate({ cwd: tmpDir, log: (m) => logs.push(m) });
+
+    expect(readFileSync(join(tmpDir, '.lombok/src/invoice.lombok.ts'), 'utf8')).toContain(
+      'export const Invoice_audited = true;',
+    );
   });
 
   it('inline overrides win over config file values', async () => {

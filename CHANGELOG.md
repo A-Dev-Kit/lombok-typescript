@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-24
+
+A major release focused on structure: codegen is now driven by an emitter registry that plugins can extend, the legacy and Stage 3 entry points share their definitions, and TypeScript 7 is supported. See [Migrating to v2](https://a-dev-kit.github.io/lombok-typescript/guide/migrating-to-v2) for upgrade steps.
+
+### BREAKING
+
+- **Peer floor** ([ADR-20](https://github.com/A-Dev-Kit/lombok-typescript-planning/blob/main/adr/0020-typescript-7-and-peer-floor.md)): `typescript >=6.0.0`, `@nestjs/common` and `@nestjs/core` `^11 || ^12`, `zod >=4.0.0`. Node 22 remains the minimum runtime.
+- **Removed the APIs deprecated in 1.12.0**: `@Accessors({ fluent })` (use `{ chain }`) and the top-level `SerializableAlias` / `SerializableTransform` exports (use `Serializable.Alias` / `Serializable.Transform`). The `LOMBOK_TS_DEP001`–`003` warnings go with them.
+- **Plugin API** ([ADR-19](https://github.com/A-Dev-Kit/lombok-typescript-planning/blob/main/adr/0019-emitter-registry-and-plugin-api.md)): `registerLombokPlugin`, `getLombokPlugin`, `listLombokPlugins` and `clearLombokPlugins` moved from `lombok-typescript/core` to `lombok-typescript/codegen`. `LombokPlugin` drops `onRegister` and gains `emitters`, `compositionRules` and `metadataKeys`.
+- **Stage 3 `@Observable` and `@Memento`** are plain class decorators, as on the legacy backend. Write `@Observable`, not `@Observable()`.
+- **Generated output order**: each decorator's members and `apply…Generated` statements are now grouped, so regenerated companions differ in order from 1.12.0. The generated API is unchanged.
+
+### Added
+
+- **Codegen plugins**: list plugins under `plugins` in `lombok.config.ts`, or pass a `PluginRegistry` to `CodeGenerator`. Plugin emitters run after the built-ins. Composition rules are enforced alongside the built-in ones, and metadata keys are checked for clashes. The CLI validates plugins when it loads the config and names the file on error. New exports from `lombok-typescript/codegen`: `definePlugin`, `PluginRegistry`, `createPluginRegistry`, `getDefaultPluginRegistry`, `EmitterRegistry`, `BUILTIN_EMITTERS` and the `CodegenEmitter`, `EmitContext`, `LombokPlugin` and `CompositionRule` types.
+- **TypeScript 7 support**: CI type-checks the library and every example with TypeScript 6 and 7. Tooling stays on TypeScript 6 because TypeScript 7 ships without the classic compiler API that tsup, typescript-eslint and rollup-plugin-dts use.
+- Examples: `stage3-ts`, a runnable Stage 3 project, and `plugin-custom-emitter`, a `@Diffable` plugin. CI builds and runs both.
+- Docs: [Writing a plugin](https://a-dev-kit.github.io/lombok-typescript/guide/writing-a-plugin) and [Migrating to v2](https://a-dev-kit.github.io/lombok-typescript/guide/migrating-to-v2).
+
+### Changed
+
+- Each built-in decorator's codegen lives in one `CodegenEmitter`. Two generic renderers build the companion and its declaration shim from the registry, so adding a decorator no longer means editing four call sites.
+- The legacy and Stage 3 entry points share option normalization, class-or-member dispatch, registry re-exports and public types through `src/decorators/definitions`. A parity test fails when the two entries' exports or decorator factory options drift apart.
+- Internal modules are split by responsibility: `phase5-logic.ts` and the other `*-logic` adapters live in their feature modules, emitter helpers are split into naming, decorator queries, field selection and imports, and the phase-numbered test suites are now one test file per decorator.
+
+### Fixed
+
+- Stage 3: Node does not define `Symbol.metadata`, so decorated classes received an undefined `context.metadata` and lifecycle decorators crashed. The Stage 3 entry now installs the standard `Symbol.for('Symbol.metadata')` shim.
+- Stage 3: `define*Decorator` factories return decorators that are generic per call site, so `@Memoize` and other method decorators accept concretely typed members.
+- Stage 3: bare `@Observable` and `@Memento` replaced the decorated class with a function.
+- `@AllArgsConstructor` generated an invalid parameter list (TS1016) when an optional field preceded a required one. Those parameters are now `T | undefined`.
+- The `@Wraps` declaration shim no longer emits a `protected` member inside an interface.
+
 ## [1.12.0] - 2026-11-15
 
 ### Added
@@ -263,7 +296,10 @@ Code-complete Phase 1 release. **Not published to npm** — batch publish deferr
 - VitePress documentation site and GitHub Pages deploy workflow
 - Release workflow placeholder (disabled until batch publish queue is full)
 
-[Unreleased]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.12.0...v2.0.0
+[1.12.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.7.0...v1.8.0

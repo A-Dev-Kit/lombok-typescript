@@ -3,6 +3,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { Project } from 'ts-morph';
 import { analyzeFile } from './analyzer.js';
 import { emitCompanionFile } from './emitters/index.js';
+import { getDefaultPluginRegistry, type PluginRegistry } from './plugins.js';
 import { DEFAULT_PACKAGE_NAME } from './types.js';
 import type { ClassInfo, GeneratedFile, GeneratorOptions } from './types.js';
 
@@ -19,15 +20,16 @@ const DEFAULT_OPTIONS: GeneratorOptions = {
  * Codegen entry point.
  *
  * Walks the user's source files, finds decorated classes, and writes a
- * companion stub file per source. The stub today is just a comment-form
- * summary of each class. Once real decorators land, this is where their
- * generated TypeScript output will go.
+ * companion `.lombok.ts` plus its `.lombok.augment.d.ts` shim per source.
+ * Output comes from the built-in emitters followed by any plugin emitters.
  */
 export class CodeGenerator {
   readonly options: GeneratorOptions;
+  readonly plugins: PluginRegistry;
 
   constructor(options: Partial<GeneratorOptions> = {}) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
+    this.plugins = this.options.plugins ?? getDefaultPluginRegistry();
   }
 
   /**
@@ -50,17 +52,7 @@ export class CodeGenerator {
 
       const sourcePath = sourceFile.getFilePath();
       const outputPath = this.computeOutputPath(sourcePath);
-      const { ts, dts } = emitCompanionFile(
-        sourcePath,
-        outputPath,
-        classes,
-        process.cwd(),
-        this.options.packageName,
-      );
-      const content = ts;
-
-      this.writeOutput(outputPath, content);
-      this.writeOutput(outputPath.replace(/\.lombok\.ts$/u, '.lombok.augment.d.ts'), dts);
+      const content = this.emitAndWrite(sourcePath, outputPath, classes);
 
       generated.push({
         sourcePath,
@@ -84,16 +76,7 @@ export class CodeGenerator {
     if (classes.length === 0) return null;
 
     const outputPath = this.computeOutputPath(filePath);
-    const { ts, dts } = emitCompanionFile(
-      filePath,
-      outputPath,
-      classes,
-      process.cwd(),
-      this.options.packageName,
-    );
-    const content = ts;
-    this.writeOutput(outputPath, content);
-    this.writeOutput(outputPath.replace(/\.lombok\.ts$/u, '.lombok.augment.d.ts'), dts);
+    const content = this.emitAndWrite(filePath, outputPath, classes);
 
     return {
       sourcePath: filePath,
@@ -167,8 +150,6 @@ export class CodeGenerator {
     });
   }
 
-  // Internal helpers — previously threw for watch stub
-
   protected createProject(): Project {
     const tsConfig = resolve(this.options.tsConfigPath);
     if (existsSync(tsConfig)) {
@@ -203,8 +184,20 @@ export class CodeGenerator {
     return resolve(cwd, this.options.outputDir, base);
   }
 
-  protected renderCompanion(_sourcePath: string, _classes: readonly ClassInfo[]): string {
-    return 'export {};\n';
+  /** Render the companion and its declaration shim, write both, return the companion. */
+  protected emitAndWrite(
+    sourcePath: string,
+    outputPath: string,
+    classes: readonly ClassInfo[],
+  ): string {
+    const { ts, dts } = emitCompanionFile(sourcePath, outputPath, classes, process.cwd(), {
+      packageName: this.options.packageName,
+      emitters: this.plugins.emitters(),
+      compositionRules: this.plugins.compositionRules(),
+    });
+    this.writeOutput(outputPath, ts);
+    this.writeOutput(outputPath.replace(/\.lombok\.ts$/u, '.lombok.augment.d.ts'), dts);
+    return ts;
   }
 
   protected writeOutput(outputPath: string, content: string): void {

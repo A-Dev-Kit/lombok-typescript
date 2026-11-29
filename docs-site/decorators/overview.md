@@ -24,7 +24,7 @@ All decorators are exported from **`lombok-typescript/legacy`** and **`lombok-ty
 | [`@Equals`](/decorators/equals)                    | Codegen           | Yes      | Structural `equals` + static helper |
 | [`@Getter` / `@Setter`](/decorators/getter-setter) | Codegen field     | Yes      | Single-field accessors              |
 | [`@Log`](/decorators/log)                          | Runtime           | No       | Method entry logging                |
-| [`@Accessors`](/decorators/accessors)              | Codegen metadata  | Yes      | Fluent/chained setter style         |
+| [`@Accessors`](/decorators/accessors)              | Codegen metadata  | Yes      | Chained setter style                |
 | [`@UtilityClass`](/decorators/utility-class)       | Runtime           | No       | Uninstantiable utility holder       |
 | [`@FieldDefaults`](/decorators/field-defaults)     | Codegen metadata  | Yes      | Default readonly for generated code |
 | [`@Delegate`](/decorators/delegate)                | Codegen field     | Yes      | Forward methods to a field          |

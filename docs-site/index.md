@@ -40,7 +40,7 @@ Phase 1 (v0.1) ships eight decorators: `@NonNull`, `@ToString`, `@Builder`, `@Da
 
 ## What it isn't
 
-lombok-typescript is **not** a dependency-injection container (use NestJS, Inversify, or tsyringe), an ORM, or a state-management library. It targets **TypeScript 5+** and **Node 22+** and does not polyfill older runtimes.
+lombok-typescript is **not** a dependency-injection container (use NestJS, Inversify, or tsyringe), an ORM, or a state-management library. It targets **TypeScript 6 and 7** and **Node 22+** and does not polyfill older runtimes.
 
 ## Status
 

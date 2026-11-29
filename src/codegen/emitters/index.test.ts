@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeSourceString } from '../analyzer.js';
-import { emitBuilderClass, emitBuilderStaticMethod } from './builder.js';
-import { emitDataAccessors, emitDataConstructor, emitDataEquals, emitDataMethods } from './data.js';
+import { emitAccessorFns } from './accessors-emit.js';
+import { builderEmitter, emitBuilderClass } from './builder-emit.js';
+import { emitEqualsFn } from './equals-emit.js';
 import { emitCompanionFile } from './index.js';
-import { emitSerializableApplyAssignment, emitSerializableMethods } from './serializable-emit.js';
-import { emitToStringMethod, emitToStringMixin } from './toString.js';
+import { emitSerializableApplyAssignments, emitSerializableMethods } from './serializable-emit.js';
+import { emitToStringFn } from './to-string-emit.js';
 import {
   DEFAULT_ALL_ARGS_STATIC_NAME,
   emitAllArgsConstructorApplyAssignment,
   emitAllArgsConstructorFn,
-  emitAllArgsConstructorNamespaceLines,
+  emitAllArgsConstructorNamespace,
   getAllArgsStaticName,
   hasAllArgsConstructor,
 } from './all-args-constructor-emit.js';
@@ -17,7 +18,7 @@ import {
   DEFAULT_NO_ARGS_STATIC_NAME,
   emitNoArgsConstructorApplyAssignment,
   emitNoArgsConstructorFn,
-  emitNoArgsConstructorNamespaceLines,
+  emitNoArgsConstructorNamespace,
   getNoArgsForce,
   getNoArgsStaticName,
   hasNoArgsConstructor,
@@ -59,12 +60,12 @@ describe('codegen emitters', () => {
       class Account { id: string; balance: number; }
     `);
     const info = classes[0]!;
-    expect(emitDataAccessors(info)).toContain('getId');
-    expect(emitDataEquals(info)).toContain('equals');
-    expect(emitDataMethods(info)).toContain('toString');
+    expect(emitAccessorFns(info)).toContain('getId');
+    expect(emitEqualsFn(info)).toContain('Account_equals');
+    expect(emitToStringFn(info)).toContain('Account_toString');
   });
 
-  it('emits builder class and static builder method', () => {
+  it('emits builder class and the Class.builder() factory', () => {
     const classes = analyzeSourceString(`
       import { Builder } from 'lombok-typescript/legacy';
       @Builder
@@ -72,7 +73,12 @@ describe('codegen emitters', () => {
     `);
     const info = classes[0]!;
     expect(emitBuilderClass(info)).toContain('OrderBuilder');
-    expect(emitBuilderStaticMethod(info)).toContain('static builder');
+    expect(builderEmitter.declarations!(info).join('\n')).toContain(
+      'function Order_builder(): OrderBuilder',
+    );
+    expect(builderEmitter.applyStatements!(info)).toEqual([
+      '(ctor as typeof Order & { builder(): OrderBuilder }).builder = Order_builder;',
+    ]);
   });
 
   it('emitBuilderClass marks optional builder fields', () => {
@@ -81,14 +87,6 @@ describe('codegen emitters', () => {
       class Order { item?: string; }
     `);
     expect(emitBuilderClass(classes[0]!)).toContain('private _item?: string');
-  });
-
-  it('emitDataConstructor generates an all-args constructor', () => {
-    const classes = analyzeSourceString(`
-      @Data
-      class User { name: string; age?: number; }
-    `);
-    expect(emitDataConstructor(classes[0]!)).toContain('constructor(name: string, age?: number)');
   });
 
   it('emitBuilderClass validates fields at build time', () => {
@@ -152,29 +150,29 @@ describe('codegen emitters', () => {
     const classes = analyzeSourceString(`class Plain { x: number; }`);
     const info = classes[0]!;
     expect(emitSerializableMethods(info)).toBe('');
-    expect(emitSerializableApplyAssignment(info)).toBe('');
+    expect(emitSerializableApplyAssignments(info)).toEqual([]);
   });
 
-  it('emitToStringMethod returns empty for undecorated classes', () => {
+  it('emitToStringFn returns empty for undecorated classes', () => {
     const classes = analyzeSourceString(`class Plain { x: number; }`);
-    expect(emitToStringMethod(classes[0]!)).toBe('');
+    expect(emitToStringFn(classes[0]!)).toBe('');
   });
 
-  it('emitToStringMixin generates toString for @Value', () => {
+  it('emitToStringFn generates toString for @Value', () => {
     const classes = analyzeSourceString(`
       @Value
       class Label { text: string; }
     `);
-    expect(emitToStringMixin(classes[0]!)).toContain('toString');
+    expect(emitToStringFn(classes[0]!)).toContain('function Label_toString(this: Label)');
   });
 
-  it('emitDataMethods skips readonly setter', () => {
+  it('@Data accessors skip the setter for readonly fields', () => {
     const classes = analyzeSourceString(`
       import { Data } from 'lombok-typescript/legacy';
       @Data
       class Row { readonly id: string; }
     `);
-    const accessors = emitDataAccessors(classes[0]!);
+    const accessors = emitAccessorFns(classes[0]!);
     expect(accessors).toContain('getId');
     expect(accessors).not.toContain('setId');
   });
@@ -243,20 +241,19 @@ describe('codegen emitters', () => {
     expect(dts).toContain('traverse(callback');
   });
 
-  it('data helpers return empty string without @Data', () => {
+  it('accessor and equals emitters return empty output without a decorator', () => {
     const classes = analyzeSourceString(`class Plain { x: number; }`);
-    expect(emitDataAccessors(classes[0]!)).toBe('');
-    expect(emitDataEquals(classes[0]!)).toBe('');
+    expect(emitAccessorFns(classes[0]!)).toBe('');
+    expect(emitEqualsFn(classes[0]!)).toBe('');
   });
 
-  it('data equals handles empty field list', () => {
+  it('@Data equals on a field-less class only checks the type', () => {
     const classes = analyzeSourceString(`
       import { Data } from 'lombok-typescript/legacy';
       @Data
       class Empty {}
     `);
-    expect(emitDataEquals(classes[0]!)).toContain('return (');
-    expect(emitDataEquals(classes[0]!)).toContain('true');
+    expect(emitEqualsFn(classes[0]!)).toContain('return true;');
   });
 
   it('emits Phase 4 template method and visitor companions', () => {
@@ -311,7 +308,8 @@ describe('codegen emitters', () => {
     );
     expect(dts).toContain('interface Node');
     expect(dts).toContain('traverse(callback');
-    expect(dts).toContain('protected inner: Inner');
+    expect(dts).toContain('inner: Inner;');
+    expect(dts).not.toContain('protected');
   });
 
   it('emitSerializable generates toJSON and fromJSON', () => {
@@ -373,7 +371,7 @@ describe('codegen emitters', () => {
     expect(hasAllArgsConstructor(info)).toBe(false);
     expect(emitAllArgsConstructorFn(info)).toBe('');
     expect(emitAllArgsConstructorApplyAssignment(info)).toBe('');
-    expect(emitAllArgsConstructorNamespaceLines(info)).toEqual([]);
+    expect(emitAllArgsConstructorNamespace(info)).toEqual([]);
   });
 
   it('@AllArgsConstructor honours staticName from the decorator arguments', () => {
@@ -423,7 +421,7 @@ describe('codegen emitters', () => {
       @AllArgsConstructor({ staticName: 'of' })
       class User { name: string; age: number; }
     `);
-    const lines = emitAllArgsConstructorNamespaceLines(classes[0]!);
+    const lines = emitAllArgsConstructorNamespace(classes[0]!);
     expect(lines.join('\n')).toContain('namespace User {');
     expect(lines.join('\n')).toContain('export function of(name: string, age: number): User');
   });
@@ -482,7 +480,7 @@ describe('codegen emitters', () => {
     expect(fn).toContain('function Coord_allArgs(x: number, y: number): Coord');
     expect(fn).not.toContain('origin');
     expect(fn).not.toMatch(/instance\.of = of/);
-    expect(emitAllArgsConstructorNamespaceLines(info)).toEqual([]);
+    expect(emitAllArgsConstructorNamespace(info)).toEqual([]);
   });
 
   it('@NoArgsConstructor emits a parameter-less Object.create factory', () => {
@@ -507,7 +505,7 @@ describe('codegen emitters', () => {
     expect(hasNoArgsConstructor(info)).toBe(false);
     expect(emitNoArgsConstructorFn(info)).toBe('');
     expect(emitNoArgsConstructorApplyAssignment(info)).toBe('');
-    expect(emitNoArgsConstructorNamespaceLines(info)).toEqual([]);
+    expect(emitNoArgsConstructorNamespace(info)).toEqual([]);
   });
 
   it('@NoArgsConstructor honours staticName from the decorator arguments', () => {
@@ -580,7 +578,7 @@ describe('codegen emitters', () => {
         }
       }
     `);
-    expect(emitNoArgsConstructorNamespaceLines(classes[0]!)).toEqual([]);
+    expect(emitNoArgsConstructorNamespace(classes[0]!)).toEqual([]);
   });
 
   it('@NoArgsConstructor skips a declare-static type shim in the .d.ts namespace', () => {
@@ -590,7 +588,7 @@ describe('codegen emitters', () => {
         declare static noArgs: () => Marker;
       }
     `);
-    expect(emitNoArgsConstructorNamespaceLines(classes[0]!)).toEqual([]);
+    expect(emitNoArgsConstructorNamespace(classes[0]!)).toEqual([]);
     expect(emitNoArgsConstructorFn(classes[0]!)).toContain('function Marker_noArgs(): Marker');
   });
 
@@ -599,7 +597,7 @@ describe('codegen emitters', () => {
       @NoArgsConstructor({ staticName: 'create' })
       class Marker {}
     `);
-    const lines = emitNoArgsConstructorNamespaceLines(classes[0]!);
+    const lines = emitNoArgsConstructorNamespace(classes[0]!);
     expect(lines.join('\n')).toContain('namespace Marker {');
     expect(lines.join('\n')).toContain('export function create(): Marker');
   });

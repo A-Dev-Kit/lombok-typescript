@@ -181,6 +181,18 @@ describe('defineMethodDecorator (stage3)', () => {
     expect(wrapped).toBeTypeOf('function');
     expect((wrapped as (n: number) => number)(3)).toBe(18);
   });
+
+  it('accepts a concretely typed method when the logic is written against unknown', () => {
+    const Passthrough = defineMethodDecorator(() => undefined);
+    const quote = (sku: string): string => sku.toUpperCase();
+    const ctx = makeMethodContext('quote') as ClassMethodDecoratorContext<
+      unknown,
+      (sku: string) => string
+    >;
+
+    const result: ((sku: string) => string) | void = Passthrough(quote, ctx);
+    expect(result).toBeUndefined();
+  });
 });
 
 describe('defineGetterDecorator (stage3)', () => {

@@ -1,3 +1,5 @@
+import type { PluginRegistry } from './plugins.js';
+
 /**
  * Package specifier used in generated companion-file imports of runtime helpers
  * (e.g. the validator adapter). Defaults to the npm name, since that is how most
@@ -27,6 +29,12 @@ export interface GeneratorOptions {
    * GitHub Packages consumers should set this to `'@a-dev-kit/lombok-typescript'`.
    */
   packageName: string;
+
+  /**
+   * Plugins whose emitters and composition rules extend codegen. Default: the
+   * registry filled by `registerLombokPlugin`.
+   */
+  plugins?: PluginRegistry;
 }
 
 export interface GeneratedFile {

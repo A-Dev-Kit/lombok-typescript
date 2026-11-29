@@ -38,9 +38,9 @@ Run `lombok-ts generate`, then call `applyUserGenerated` from the companion file
 | `@Serializable.Alias`     | Use a different JSON key         |
 | `@Serializable.Transform` | Custom serialize/deserialize fns |
 
-### Deprecated spellings
+### Removed spellings
 
-The top-level `@SerializableAlias(...)` and `@SerializableTransform(...)` exports are deprecated since 1.12.0 and will be removed in 2.0. Use `@Serializable.Alias(...)` and `@Serializable.Transform(...)` instead. Each emits a one-time `DeprecationWarning` (`LOMBOK_TS_DEP002` / `LOMBOK_TS_DEP003`), silent when `NODE_ENV=production`.
+2.0 removed the top-level `@SerializableAlias(...)` and `@SerializableTransform(...)` exports. Use `@Serializable.Alias(...)` and `@Serializable.Transform(...)`. See [Migrating to v2](/guide/migrating-to-v2).
 
 ## Limitations (v0.9.0)
 

@@ -36,7 +36,7 @@ pnpm link --global   # optional: use lombok-ts from anywhere
 import { Data, Builder, Singleton } from 'lombok-typescript/legacy';
 ```
 
-### Stage 3 (TS 5.0+ native decorators)
+### Stage 3 (native ECMAScript decorators)
 
 ```jsonc
 {

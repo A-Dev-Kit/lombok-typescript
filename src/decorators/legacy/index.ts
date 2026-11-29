@@ -1,4 +1,3 @@
-import { Deprecations, warnDeprecated } from '../../core/deprecation.js';
 import { MetadataKeys } from '../../core/metadata-keys.js';
 import {
   defineClassDecorator,
@@ -7,13 +6,9 @@ import {
   defineParameterDecorator,
 } from '../../legacy/decorate.js';
 import { legacyBackend } from '../../legacy/backend.js';
-import {
-  codegenClassMarkerLegacy,
-  factoryClassLegacy,
-  createFromFactory,
-  getFactoryRegistry,
-  registerFactory,
-} from '../shared/factory.js';
+import { cleanupOptions, hookOptions, synchronizedOptions } from '../definitions/options.js';
+import { legacyClassOrField, legacyClassOrMethod } from '../definitions/dispatch.js';
+import { codegenClassMarkerLegacy, factoryClassLegacy } from '../shared/factory.js';
 import {
   memoizeMethodLegacy,
   nonNullFieldLegacy,
@@ -55,20 +50,12 @@ import { setterFieldLegacy } from '../shared/setter.js';
 import { utilityClassLegacy } from '../shared/utility-class.js';
 import { valueClassLegacy } from '../shared/value.js';
 import { withClassLegacy, withFieldLegacy } from '../shared/with.js';
-import {
-  getStrategyFromRegistry,
-  getStrategyRegistry,
-  listStrategies,
-  registerStrategy,
-  strategyClassLegacy,
-  StrategyRegistry,
-} from '../shared/strategy.js';
+import { strategyClassLegacy } from '../shared/strategy.js';
 import type { StateOptions } from '../shared/state.js';
 import { stateClassLegacy } from '../shared/state.js';
 import type { TransitionOptions } from '../shared/transition.js';
 import { transitionMethodLegacy } from '../shared/transition.js';
 import { commandClassLegacy } from '../shared/command.js';
-import { CommandHistory } from '../shared/command-history.js';
 import { mementoClassLegacy, mementoExcludeFieldLegacy } from '../shared/memento.js';
 import {
   observableClassLegacy,
@@ -98,29 +85,22 @@ import type { HookOptions } from '../shared/hook.js';
 import { hookMethodLegacy } from '../shared/hook.js';
 import { abstractFactoryClassLegacy } from '../shared/abstract-factory.js';
 import type { VisitorOptions } from '../shared/visitor.js';
-import {
-  getVisitableRegistry,
-  visitableClassLegacy,
-  visitorClassLegacy,
-} from '../shared/visitor.js';
+import { visitableClassLegacy, visitorClassLegacy } from '../shared/visitor.js';
 import type { RetryOptions } from '../shared/retry.js';
 import type { DebounceOptions } from '../shared/debounce.js';
 import type { TraceOptions } from '../shared/trace.js';
-import {
-  debounceMethodLegacy,
-  retryMethodLegacy,
-  synchronizedMethodLegacy,
-  throttleMethodLegacy,
-  traceClassLegacy,
-  traceMethodLegacy,
-} from '../shared/phase5-logic.js';
+import { debounceMethodLegacy } from '../shared/debounce.js';
+import { retryMethodLegacy } from '../shared/retry.js';
+import { synchronizedMethodLegacy } from '../shared/synchronized.js';
+import { throttleMethodLegacy } from '../shared/throttle.js';
+import { traceClassLegacy, traceMethodLegacy } from '../shared/trace.js';
 import type { SynchronizedOptions } from '../shared/synchronized.js';
-import { deepFreezeClassLegacy } from '../shared/deep-freeze-logic.js';
+import { deepFreezeClassLegacy } from '../shared/deep-freeze.js';
 import {
   validateClassLegacy,
   validateFieldLegacy,
   type ValidateOptions,
-} from '../shared/validate-logic.js';
+} from '../shared/validate.js';
 import {
   serializableAliasFieldLegacy,
   serializableClassLegacy,
@@ -189,18 +169,11 @@ export const ToString = defineClassDecorator((backend, target) =>
 export const Equals = defineClassDecorator((backend, target) => equalsClassLegacy(backend, target));
 
 /** Immutable copy helpers — class or field level `with*` methods. */
-const withClassDecorator = defineClassDecorator((backend, target) =>
-  withClassLegacy(backend, target),
-);
-const withFieldDecorator = defineFieldDecorator(withFieldLegacy);
-
 export function With(): ClassDecorator & PropertyDecorator {
-  return ((target: object, propertyKey?: string | symbol) => {
-    if (propertyKey === undefined) {
-      return withClassDecorator(target as new (...args: unknown[]) => unknown);
-    }
-    return withFieldDecorator(target, propertyKey);
-  }) as ClassDecorator & PropertyDecorator;
+  return legacyClassOrField(
+    defineClassDecorator(withClassLegacy),
+    defineFieldDecorator(withFieldLegacy),
+  );
 }
 
 /** Field getter — codegen generates `getField()`. */
@@ -211,21 +184,15 @@ export const Setter = defineFieldDecorator(setterFieldLegacy);
 
 /** Logs method entry via the configured provider (default `console`). */
 export function Log(options: LogOptions = {}): ClassDecorator & MethodDecorator {
-  const classDec = defineClassDecorator((backend, target) =>
-    logClassLegacy(backend, target, options),
+  return legacyClassOrMethod(
+    defineClassDecorator((backend, target) => logClassLegacy(backend, target, options)),
+    defineMethodDecorator((backend, target, key, descriptor) =>
+      logMethodLegacy(backend, target, key, descriptor, options),
+    ),
   );
-  const methodDec = defineMethodDecorator((backend, target, key, descriptor) =>
-    logMethodLegacy(backend, target, key, descriptor, options),
-  );
-  return ((target: object, propertyKey?: string | symbol, descriptor?: PropertyDescriptor) => {
-    if (propertyKey !== undefined && descriptor !== undefined) {
-      return methodDec(target, propertyKey, descriptor);
-    }
-    return classDec(target as new (...args: unknown[]) => unknown);
-  }) as ClassDecorator & MethodDecorator;
 }
 
-/** Fluent/chained accessor style for generated setters. */
+/** Generated setters return `this` when `chain: true`. */
 export function Accessors(options: AccessorsOptions = {}): ClassDecorator {
   return defineClassDecorator((backend, target) => accessorsClassLegacy(backend, target, options));
 }
@@ -251,8 +218,7 @@ export function Delegate(...methods: string[]): PropertyDecorator {
 
 /** Auto-close a field at `[Symbol.dispose]()`. Default method `'close'`; also usable with `using`. */
 export function Cleanup(nameOrOptions: string | CleanupOptions = {}): PropertyDecorator {
-  const options: CleanupOptions =
-    typeof nameOrOptions === 'string' ? { method: nameOrOptions } : nameOrOptions;
+  const options = cleanupOptions(nameOrOptions);
   return defineFieldDecorator((backend, proto, key) =>
     cleanupFieldLegacy(backend, proto, key, options),
   );
@@ -435,10 +401,9 @@ export function TemplateMethod(options: TemplateMethodOptions): ClassDecorator {
 
 /** Marks a method as a template hook step. */
 export function Hook(options?: Partial<HookOptions>): MethodDecorator {
-  return defineMethodDecorator((backend, target, key) => {
-    const name = options?.name ?? String(key);
-    hookMethodLegacy(backend, target, key, { name });
-  });
+  return defineMethodDecorator((backend, target, key) =>
+    hookMethodLegacy(backend, target, key, hookOptions(options, key)),
+  );
 }
 
 /** Helper scaffold — codegen emits abstract product factory methods. */
@@ -465,7 +430,7 @@ export function Retry(options: RetryOptions = {}): MethodDecorator {
 
 /** Async mutex: overlapping calls queue FIFO. Instance methods share `'$lock'` by default. */
 export function Synchronized(nameOrOptions: string | SynchronizedOptions = {}): MethodDecorator {
-  const options = typeof nameOrOptions === 'string' ? { name: nameOrOptions } : nameOrOptions;
+  const options = synchronizedOptions(nameOrOptions);
   return defineMethodDecorator((backend, target, key, descriptor) =>
     synchronizedMethodLegacy(backend, target, key, descriptor, options),
   );
@@ -487,18 +452,12 @@ export function Throttle(intervalMs: number): MethodDecorator {
 
 /** Logs method entry, exit, timing, and arguments. */
 export function Trace(options: TraceOptions = {}): ClassDecorator & MethodDecorator {
-  const classDec = defineClassDecorator((backend, target) =>
-    traceClassLegacy(backend, target, options),
+  return legacyClassOrMethod(
+    defineClassDecorator((backend, target) => traceClassLegacy(backend, target, options)),
+    defineMethodDecorator((backend, target, key, descriptor) =>
+      traceMethodLegacy(backend, target, key, descriptor, options),
+    ),
   );
-  const methodDec = defineMethodDecorator((backend, target, key, descriptor) =>
-    traceMethodLegacy(backend, target, key, descriptor, options),
-  );
-  return ((target: object, propertyKey?: string | symbol, descriptor?: PropertyDescriptor) => {
-    if (propertyKey !== undefined && descriptor !== undefined) {
-      return methodDec(target, propertyKey, descriptor);
-    }
-    return classDec(target as new (...args: unknown[]) => unknown);
-  }) as ClassDecorator & MethodDecorator;
 }
 
 /** Recursively freezes instances at construction. */
@@ -509,18 +468,14 @@ export function Validate(
   schema: unknown,
   options?: ValidateOptions,
 ): ClassDecorator & PropertyDecorator {
-  const classDec = defineClassDecorator((backend, target) =>
-    validateClassLegacy(backend, target, schema, options),
+  return legacyClassOrField(
+    defineClassDecorator((backend, target) =>
+      validateClassLegacy(backend, target, schema, options),
+    ),
+    defineFieldDecorator((backend, target, key) =>
+      validateFieldLegacy(backend, target, key, schema, options),
+    ),
   );
-  const fieldDec = defineFieldDecorator((backend, target, key) =>
-    validateFieldLegacy(backend, target, key, schema, options),
-  );
-  return ((target: object, propertyKey?: string | symbol) => {
-    if (propertyKey === undefined) {
-      return classDec(target as new (...args: unknown[]) => unknown);
-    }
-    return fieldDec(target, propertyKey);
-  }) as ClassDecorator & PropertyDecorator;
 }
 
 const serializableClassDec = defineClassDecorator(serializableClassLegacy);
@@ -539,21 +494,6 @@ function serializableTransform(
   return defineFieldDecorator((backend, target, key) =>
     serializableTransformFieldLegacy(backend, target, key, transform),
   );
-}
-
-/** @deprecated Use `@Serializable.Alias(...)`. Removed in 2.0. */
-export function SerializableAlias(alias: string): PropertyDecorator {
-  warnDeprecated(Deprecations.SERIALIZABLE_ALIAS);
-  return serializableAlias(alias);
-}
-
-/** @deprecated Use `@Serializable.Transform(...)`. Removed in 2.0. */
-export function SerializableTransform(
-  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- tsup DTS rollup requires import() type here
-  transform: import('../shared/serializable.js').SerializableTransform,
-): PropertyDecorator {
-  warnDeprecated(Deprecations.SERIALIZABLE_TRANSFORM);
-  return serializableTransform(transform);
 }
 
 /** JSON serialization helpers — codegen emits `toJSON` / `fromJSON`. */
@@ -587,15 +527,4 @@ export function NullObject(options: NullObjectOptions): ClassDecorator {
   return defineClassDecorator((backend, target) => nullObjectClassLegacy(backend, target, options));
 }
 
-export {
-  createFromFactory,
-  getFactoryRegistry,
-  registerFactory,
-  StrategyRegistry,
-  getStrategyFromRegistry,
-  getStrategyRegistry,
-  listStrategies,
-  registerStrategy,
-  CommandHistory,
-  getVisitableRegistry,
-};
+export * from '../definitions/registries.js';

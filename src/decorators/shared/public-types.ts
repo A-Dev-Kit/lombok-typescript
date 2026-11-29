@@ -19,5 +19,5 @@ export type { StateOptions } from './state.js';
 export type { TemplateMethodOptions } from './template-method.js';
 export type { TraceOptions } from './trace.js';
 export type { TransitionOptions } from './transition.js';
-export type { ValidateOptions } from './validate-logic.js';
+export type { ValidateOptions } from './validate.js';
 export type { VisitorOptions } from './visitor.js';

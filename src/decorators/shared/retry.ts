@@ -1,4 +1,7 @@
 import { computeBackoffDelay, sleep, type BackoffStrategy } from './timing-utils.js';
+import type { Backend } from '../../core/backend.js';
+import { MetadataKeys } from '../../core/metadata-keys.js';
+import type { PropertyName } from '../../core/types.js';
 
 export interface RetryOptions {
   /** Total attempts including the first call. Default `3`. */
@@ -48,4 +51,33 @@ export function retryMethod<T extends (...args: unknown[]) => Promise<unknown>>(
     }
     throw lastError;
   } as T;
+}
+
+export function retryMethodLegacy(
+  backend: Backend,
+  targetPrototype: object,
+  propertyKey: PropertyName,
+  descriptor: PropertyDescriptor,
+  options: RetryOptions = {},
+): PropertyDescriptor | void {
+  backend.metadata.set(MetadataKeys.RETRY, targetPrototype, propertyKey, options);
+  const original = descriptor.value;
+  if (typeof original !== 'function') return;
+  return {
+    ...descriptor,
+    value: retryMethod(original as (...args: unknown[]) => Promise<unknown>, options),
+  };
+}
+
+export function retryMethodStage3<This, Args extends unknown[], Return>(
+  backend: Backend,
+  value: (this: This, ...args: Args) => Return,
+  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
+  options: RetryOptions = {},
+): (this: This, ...args: Args) => Return {
+  backend.metadata.set(MetadataKeys.RETRY, context.metadata as object, context.name, options);
+  return retryMethod(
+    value as unknown as (...args: unknown[]) => Promise<unknown>,
+    options,
+  ) as unknown as (this: This, ...args: Args) => Return;
 }
