@@ -12,7 +12,7 @@ pnpm test
 pnpm build
 ```
 
-Requires Node 22+ and pnpm 10+.
+Requires Node 22+ and pnpm 12+.
 
 Optional peer dependencies (`class-validator`, `zod`, `yup`, etc.) may be auto-installed locally via pnpm `autoInstallPeers` for integration tests. They are **not** bundled in the published npm tarball (`files` is limited to `dist`, `README.md`, `LICENSE`).
 

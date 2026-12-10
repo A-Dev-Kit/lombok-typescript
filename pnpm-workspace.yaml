@@ -3,6 +3,9 @@ packages:
   - 'examples/*'
   - 'docs-site'
 
+allowBuilds:
+  esbuild: true
+
 overrides:
   esbuild: 0.28.2
   vite: 6.4.6
