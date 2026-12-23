@@ -10,7 +10,7 @@
     "@a-dev-kit/lombok-typescript": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }
