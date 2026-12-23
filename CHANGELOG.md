@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-23
+
+### Fixed
+
+- **`npx lombok-ts` did nothing**: when run through npm's `node_modules/.bin` link, the CLI exited 0 without printing or generating anything, because it compared its own path with the symlink's. The bin entry now always runs. Running `lombok-ts` with no command, or an unknown one, prints usage and exits 1 instead of succeeding silently.
+- **Generated companions that did not compile**: a companion used the types of the fields and methods it wraps (`Decision`, `ExecutorResult[]`, …) without importing them, so `tsc` failed with `TS2304`. Companions and their declaration shims now import those types: from the same module the source imports them from, or from the source file for types it declares. A type declared in the source file but not exported stops `generate` with a message naming it.
+- Companions no longer declare an unused `prototype` constant, which failed `noUnusedLocals`.
+
+### Changed
+
+- CI, the docs deploy and publishing run on Node 26, and the merge gate tests Node 22, 24 and 26. The minimum runtime is still Node 22.
+- Dependencies: ts-morph 29, pnpm 12.30.1 and the latest tooling. The examples and the TypeScript 7 check use TypeScript 7.1.
+- PR CI installs the packed tarball into a scratch project and runs `npx lombok-ts --version` and `npx lombok-ts generate`, then type-checks the output.
+
 ## [2.0.0] - 2026-11-24
 
 A major release focused on structure: codegen is now driven by an emitter registry that plugins can extend, the legacy and Stage 3 entry points share their definitions, and TypeScript 7 is supported. See [Migrating to v2](https://a-dev-kit.github.io/lombok-typescript/guide/migrating-to-v2) for upgrade steps.
@@ -296,7 +310,8 @@ Code-complete Phase 1 release. **Not published to npm** — batch publish deferr
 - VitePress documentation site and GitHub Pages deploy workflow
 - Release workflow placeholder (disabled until batch publish queue is full)
 
-[Unreleased]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.12.0...v2.0.0
 [1.12.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.10.0...v1.11.0
