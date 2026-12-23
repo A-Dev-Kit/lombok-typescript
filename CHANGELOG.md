@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-23
+
+A major release for one change: Node.js 26 is the minimum runtime. The API, generated code and peer versions are the same as in 2.0.1. See [Migrating to v3](https://a-dev-kit.github.io/lombok-typescript/guide/migrating-to-v3).
+
+### BREAKING
+
+- **Node floor** ([ADR-21](https://github.com/A-Dev-Kit/lombok-typescript-planning/blob/main/adr/0021-node-26-floor.md)): `engines.node` is `>=26.0.0`, and CI tests only Node 26. Projects that can't move yet can stay on 2.0.x, which supports Node 22 and has the same features.
+
+### Added
+
+- Docs: [Migrating to v3](https://a-dev-kit.github.io/lombok-typescript/guide/migrating-to-v3).
+
 ## [2.0.1] - 2026-12-23
 
 ### Fixed
@@ -310,7 +322,8 @@ Code-complete Phase 1 release. **Not published to npm** — batch publish deferr
 - VitePress documentation site and GitHub Pages deploy workflow
 - Release workflow placeholder (disabled until batch publish queue is full)
 
-[Unreleased]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.12.0...v2.0.0
 [1.12.0]: https://github.com/A-Dev-Kit/lombok-typescript/compare/v1.11.0...v1.12.0

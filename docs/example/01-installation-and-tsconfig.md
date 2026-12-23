@@ -22,7 +22,7 @@ yarn add lombok-typescript
 bun add lombok-typescript
 ```
 
-The library has a couple of runtime dependencies (`reflect-metadata`, `ts-morph`, `cac`, `bundle-require`) that come in automatically. There's a peer dependency on TypeScript `>=5.0`. Node `>=22` is required.
+The library has a couple of runtime dependencies (`reflect-metadata`, `ts-morph`, `cac`, `bundle-require`) that come in automatically. There's a peer dependency on TypeScript `>=6.0`. Node `>=26` is required (2.0.x supports Node `>=22`).
 
 ## Sub-path imports
 

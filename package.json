@@ -1,6 +1,6 @@
 {
   "name": "@a-dev-kit/lombok-typescript",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
@@ -187,7 +187,7 @@
   },
   "homepage": "https://github.com/A-Dev-Kit/lombok-typescript#readme",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=26.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
