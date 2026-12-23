@@ -77,7 +77,6 @@ function Order_builder(): OrderBuilder {
 }
 
 export function applyOrderGenerated(ctor: typeof Order): void {
-  const prototype = ctor.prototype as unknown as Record<string, unknown>;
   (ctor as typeof Order & { builder(): OrderBuilder }).builder = Order_builder;
 }
 
@@ -349,7 +348,6 @@ function Customer_requiredArgs(id: string, email: string): Customer {
 }
 
 export function applyCustomerGenerated(ctor: typeof Customer): void {
-  const prototype = ctor.prototype as unknown as Record<string, unknown>;
   (ctor as typeof Customer & { allArgs(id: string, email: string, nickname: string | undefined, visits: number, address: Address): Customer }).allArgs = Customer_allArgs;
   (ctor as typeof Customer & { empty(): Customer }).empty = Customer_noArgs;
   (ctor as typeof Customer & { of(id: string, email: string): Customer }).of = Customer_requiredArgs;

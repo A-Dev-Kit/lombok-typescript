@@ -3,6 +3,7 @@ import {
   validateAllClassCompositions,
   type CompositionRule,
 } from '../../decorators/shared/composition.js';
+import type { TypeScope } from '../type-scope.js';
 import { DEFAULT_PACKAGE_NAME } from '../types.js';
 import type { ClassInfo } from '../types.js';
 import { renderCompanion } from './companion.js';
@@ -21,6 +22,8 @@ export interface EmitCompanionOptions {
   emitters?: readonly CodegenEmitter[];
   /** Composition rules checked on top of the built-in ones. */
   compositionRules?: readonly CompositionRule[];
+  /** Bindings of the source file, so the companion imports the types it uses. */
+  typeScope?: TypeScope;
 }
 
 /**
@@ -36,13 +39,29 @@ export function emitCompanionFile(
     packageName = DEFAULT_PACKAGE_NAME,
     emitters = BUILTIN_EMITTERS,
     compositionRules = [],
+    typeScope,
   }: EmitCompanionOptions = {},
 ): { ts: string; dts: string } {
   validateAllClassCompositions(classes, compositionRules);
 
-  const importPath = toImportPath(sourcePath, dirname(companionOutputPath));
+  const companionDir = dirname(companionOutputPath);
+  const importPath = toImportPath(sourcePath, companionDir);
   return {
-    ts: renderCompanion(sourcePath, importPath, classes, cwd, emitters, { packageName }),
-    dts: renderDeclarationShim(importPath, classes, emitters),
+    ts: renderCompanion({
+      sourcePath,
+      importPath,
+      companionDir,
+      classes,
+      cwd,
+      emitters,
+      context: { packageName },
+      ...(typeScope ? { scope: typeScope } : {}),
+    }),
+    dts: renderDeclarationShim(
+      importPath,
+      classes,
+      emitters,
+      typeScope ? { scope: typeScope, companionDir, cwd } : undefined,
+    ),
   };
 }

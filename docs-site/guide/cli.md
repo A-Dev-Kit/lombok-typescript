@@ -27,6 +27,8 @@ lombok-ts generate --output-dir .lombok --ts-config tsconfig.json
 3. Write one companion pair per source file that contains decorated classes.
 4. Print paths of generated files.
 
+**Type imports:** generated code uses your field and method types, so each companion imports them with `import type`, the same way the source file does. Imports from other modules keep their specifier, with relative paths rewritten for the `.lombok/` directory. Types declared in the source file are imported from it, so they must be exported; `generate` stops with a message naming any type that isn't.
+
 **When to run:** After adding or changing codegen decorators (`@Data`, `@Value`, `@Builder`, `@ToString`, `@Equals`, `@Getter`, `@Setter`, `@With`, `@Delegate`, …). Add to CI before `tsc` (see repository `examples/` jobs).
 
 ## `watch`
@@ -62,16 +64,19 @@ Skips paths that do not exist. Does not delete your source.
 
 ## Exit codes
 
-| Code | Meaning                                                   |
-| ---- | --------------------------------------------------------- |
-| `0`  | Success                                                   |
-| `1`  | Error (missing config parse failure, unhandled exception) |
+| Code | Meaning                                                                      |
+| ---- | ---------------------------------------------------------------------------- |
+| `0`  | A command succeeded, or `--help` / `--version` was printed                   |
+| `1`  | An error (config parse failure, unexported type, unhandled exception)        |
+| `1`  | No command given, or an unknown command; usage is printed to help you fix it |
 
 ## Troubleshooting
 
 | Issue                               | Fix                                                                                    |
 | ----------------------------------- | -------------------------------------------------------------------------------------- |
 | No files generated                  | Check `include` globs; ensure classes have lombok decorators                           |
+| `npx lombok-ts` prints nothing      | Upgrade to 2.0.1 or later; earlier versions did nothing when run through `.bin` links  |
+| `TS2304` in a `.lombok` file        | Upgrade to 2.0.1 or later, which imports the types companions use                      |
 | `tsc` cannot find `.lombok` imports | Add `.lombok/**/*.ts` and `.lombok/**/*.d.ts` to `include`; avoid `rootDir: src` alone |
 | `TS2834` missing `.js` extension    | Use `moduleResolution: NodeNext` and match import style in companions                  |
 | Watch fails                         | Ensure source files are writable; check `include` / `exclude` globs                    |

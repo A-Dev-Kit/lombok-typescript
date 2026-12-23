@@ -1,6 +1,8 @@
 import { relative } from 'node:path';
+import type { TypeScope } from '../type-scope.js';
 import type { ClassInfo } from '../types.js';
 import { indent, unique } from './text.js';
+import { identifiersIn, importedNames, resolveTypeImports } from './type-imports.js';
 import type { CodegenEmitter, EmitContext } from './types.js';
 
 interface ClassOutput {
@@ -28,10 +30,10 @@ function renderHeader(sourcePath: string, cwd: string): string {
 
 function renderImports(
   outputs: readonly ClassOutput[],
-  importPath: string,
-  emitters: readonly CodegenEmitter[],
-  context: EmitContext,
+  input: CompanionInput,
+  body: string,
 ): string {
+  const { importPath, emitters, context } = input;
   const classNames = outputs
     .filter((o) => o.declarations.length > 0 || o.applyStatements.length > 0)
     .map((o) => o.info.name);
@@ -41,22 +43,41 @@ function renderImports(
   const helperImports = unique(
     outputs.flatMap((o) => emitters.flatMap((e) => e.imports?.(o.info, context) ?? [])),
   );
+  const typeImports = input.scope
+    ? resolveTypeImports({
+        classes: outputs.map((o) => o.info),
+        body,
+        scope: input.scope,
+        companionDir: input.companionDir,
+        alreadyImported: new Set([
+          ...classNames,
+          ...typeNames,
+          ...helperImports.flatMap(importedNames),
+        ]),
+        cwd: input.cwd,
+      })
+    : { fromSource: [], statements: [] };
+  const sourceTypes = [...typeNames, ...typeImports.fromSource];
 
   const lines = [
     ...(classNames.length > 0 ? [`import { ${classNames.join(', ')} } from '${importPath}';`] : []),
-    ...(typeNames.length > 0
-      ? [`import type { ${typeNames.join(', ')} } from '${importPath}';`]
+    ...(sourceTypes.length > 0
+      ? [`import type { ${sourceTypes.join(', ')} } from '${importPath}';`]
       : []),
+    ...typeImports.statements,
     ...helperImports,
   ];
   return lines.length === 0 ? '' : lines.join('\n') + '\n\n';
 }
 
 function renderApplyFn({ info, applyStatements }: ClassOutput): string {
+  const statements = applyStatements.join('\n');
   return [
     `export function apply${info.name}Generated(ctor: typeof ${info.name}): void {`,
-    '  const prototype = ctor.prototype as unknown as Record<string, unknown>;',
-    indent(applyStatements.join('\n'), 2),
+    ...(identifiersIn(statements).has('prototype')
+      ? ['  const prototype = ctor.prototype as unknown as Record<string, unknown>;']
+      : []),
+    indent(statements, 2),
     '}',
   ].join('\n');
 }
@@ -75,27 +96,29 @@ function renderApplyAll(names: readonly string[]): string {
   ].join('\n');
 }
 
+export interface CompanionInput {
+  readonly sourcePath: string;
+  /** Specifier of the source module as seen from the companion. */
+  readonly importPath: string;
+  readonly companionDir: string;
+  readonly classes: readonly ClassInfo[];
+  readonly cwd: string;
+  readonly emitters: readonly CodegenEmitter[];
+  readonly context: EmitContext;
+  /** Source-file bindings; when present, the types the output uses are imported. */
+  readonly scope?: TypeScope;
+}
+
 /** Render the companion `.lombok.ts` for one source file. */
-export function renderCompanion(
-  sourcePath: string,
-  importPath: string,
-  classes: readonly ClassInfo[],
-  cwd: string,
-  emitters: readonly CodegenEmitter[],
-  context: EmitContext,
-): string {
-  const outputs = classes.map((info) => collectClassOutput(info, emitters));
+export function renderCompanion(input: CompanionInput): string {
+  const outputs = input.classes.map((info) => collectClassOutput(info, input.emitters));
   const withApply = outputs.filter((o) => o.applyStatements.length > 0);
 
   const blocks = outputs.flatMap((o) => [
     ...o.declarations,
     ...(o.applyStatements.length > 0 ? [renderApplyFn(o)] : []),
   ]);
+  const body = blocks.join('\n\n') + renderApplyAll(withApply.map((o) => o.info.name));
 
-  return (
-    renderHeader(sourcePath, cwd) +
-    renderImports(outputs, importPath, emitters, context) +
-    blocks.join('\n\n') +
-    renderApplyAll(withApply.map((o) => o.info.name))
-  );
+  return renderHeader(input.sourcePath, input.cwd) + renderImports(outputs, input, body) + body;
 }

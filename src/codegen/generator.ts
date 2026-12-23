@@ -4,6 +4,7 @@ import { Project } from 'ts-morph';
 import { analyzeFile } from './analyzer.js';
 import { emitCompanionFile } from './emitters/index.js';
 import { getDefaultPluginRegistry, type PluginRegistry } from './plugins.js';
+import { analyzeTypeScope, type TypeScope } from './type-scope.js';
 import { DEFAULT_PACKAGE_NAME } from './types.js';
 import type { ClassInfo, GeneratedFile, GeneratorOptions } from './types.js';
 
@@ -52,7 +53,12 @@ export class CodeGenerator {
 
       const sourcePath = sourceFile.getFilePath();
       const outputPath = this.computeOutputPath(sourcePath);
-      const content = this.emitAndWrite(sourcePath, outputPath, classes);
+      const content = this.emitAndWrite(
+        sourcePath,
+        outputPath,
+        classes,
+        analyzeTypeScope(sourceFile),
+      );
 
       generated.push({
         sourcePath,
@@ -76,7 +82,7 @@ export class CodeGenerator {
     if (classes.length === 0) return null;
 
     const outputPath = this.computeOutputPath(filePath);
-    const content = this.emitAndWrite(filePath, outputPath, classes);
+    const content = this.emitAndWrite(filePath, outputPath, classes, analyzeTypeScope(sourceFile));
 
     return {
       sourcePath: filePath,
@@ -189,11 +195,13 @@ export class CodeGenerator {
     sourcePath: string,
     outputPath: string,
     classes: readonly ClassInfo[],
+    typeScope?: TypeScope,
   ): string {
     const { ts, dts } = emitCompanionFile(sourcePath, outputPath, classes, process.cwd(), {
       packageName: this.options.packageName,
       emitters: this.plugins.emitters(),
       compositionRules: this.plugins.compositionRules(),
+      ...(typeScope ? { typeScope } : {}),
     });
     this.writeOutput(outputPath, ts);
     this.writeOutput(outputPath.replace(/\.lombok\.ts$/u, '.lombok.augment.d.ts'), dts);
