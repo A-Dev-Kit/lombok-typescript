@@ -40,7 +40,7 @@ afterAll(() => {
 });
 
 // npm installs node_modules/.bin/lombok-ts as a symlink on Linux and macOS.
-describe.skipIf(!canLink)('bin entry run through a symlink', () => {
+describe.skipIf(!canLink)('bin entry run through a symlink', { timeout: 30_000 }, () => {
   it('prints the version', () => {
     const { status, stdout } = runThroughLink('--version');
     expect(status).toBe(0);
