@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Project } from 'ts-morph';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CodeGenerator } from './generator.js';
 import { LombokTransformer } from './transformer.js';
@@ -139,6 +140,97 @@ class Foo {}`,
       const generated = await gen.generate();
       expect(generated[0]!.outputPath).toContain('custom-gen');
       expect(existsSync(join(tmpDir, 'custom-gen', 'src', 'foo.lombok.ts'))).toBe(true);
+    });
+
+    it('imports the types field signatures use, so the companion compiles', async () => {
+      writeSrc(
+        'src/domain/decision.ts',
+        `export type Decision = 'approve' | 'reject';
+export interface ExecutorResult { ok: boolean }
+export enum EnrichmentSource { Crm = 'crm' }
+`,
+      );
+      writeSrc(
+        'src/decorators.ts',
+        `export declare function Builder(target: unknown): void;
+export declare function AllArgsConstructor(): (target: unknown) => void;
+`,
+      );
+      writeSrc(
+        'src/audit-record.ts',
+        `import { AllArgsConstructor, Builder } from './decorators.js';
+import type { Decision, ExecutorResult as Result } from './domain/decision.js';
+import { EnrichmentSource } from './domain/decision.js';
+
+export type AnalystCorrection = { field: string; value: string };
+
+@Builder
+export class AuditRecord {
+  decision!: Decision;
+  results!: Result[];
+  source!: EnrichmentSource;
+  corrections!: Map<string, AnalystCorrection>;
+}
+
+@AllArgsConstructor()
+export class Enrichment {
+  source!: EnrichmentSource;
+}
+`,
+      );
+      const compilerOptions = {
+        strict: true,
+        module: 199 /* NodeNext */,
+        moduleResolution: 99 /* NodeNext */,
+        target: 9 /* ES2022 */,
+        experimentalDecorators: true,
+        noUnusedLocals: true,
+        verbatimModuleSyntax: true,
+        noEmit: true,
+      };
+      writeFileSync(
+        join(tmpDir, 'package.json'),
+        JSON.stringify({ name: 'fixture', type: 'module' }),
+        'utf8',
+      );
+
+      await new CodeGenerator({ tsConfigPath: 'no-such-tsconfig.json' }).generate();
+
+      const companion = readFileSync(join(tmpDir, '.lombok/src/audit-record.lombok.ts'), 'utf8');
+      expect(companion).toContain(
+        `import type { AnalystCorrection } from '../../src/audit-record.js';`,
+      );
+      expect(companion).toContain(
+        `import type { Decision, ExecutorResult as Result, EnrichmentSource } from '../../src/domain/decision.js';`,
+      );
+      const shim = readFileSync(
+        join(tmpDir, '.lombok/src/audit-record.lombok.augment.d.ts'),
+        'utf8',
+      );
+      expect(shim).toContain(
+        `import type { Decision, ExecutorResult as Result, EnrichmentSource } from '../../src/domain/decision.js';`,
+      );
+      expect(shim).not.toContain('AnalystCorrection }');
+
+      const project = new Project({ compilerOptions });
+      project.addSourceFilesAtPaths([join(tmpDir, 'src/**/*.ts'), join(tmpDir, '.lombok/**/*.ts')]);
+      const diagnostics = project
+        .getPreEmitDiagnostics()
+        .map((d) => `${d.getSourceFile()?.getBaseName()}: ${String(d.getMessageText())}`);
+      expect(diagnostics).toEqual([]);
+    });
+
+    it('fails clearly when a field uses a type the source file does not export', async () => {
+      writeSrc(
+        'src/record.ts',
+        `interface Internal { x: number }
+@Builder
+export class Record2 { value!: Internal; }
+`,
+      );
+      await expect(
+        new CodeGenerator({ tsConfigPath: 'no-such-tsconfig.json' }).generate(),
+      ).rejects.toThrow('Type "Internal" is declared in src/record.ts but not exported');
     });
   });
 
