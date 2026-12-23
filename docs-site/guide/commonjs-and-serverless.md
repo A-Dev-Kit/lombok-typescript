@@ -6,7 +6,7 @@ Use `lombok-typescript` from **CommonJS** TypeScript projects (Serverless Framew
 
 | Setting            | Value                                                              |
 | ------------------ | ------------------------------------------------------------------ |
-| Node.js            | `>=22` (see `engines` in package.json)                             |
+| Node.js            | `>=26` (see `engines` in package.json); 2.0.x supports `>=22`      |
 | `module`           | `commonjs` or `NodeNext` with `"type": "commonjs"` in package.json |
 | `moduleResolution` | **`nodenext`**, **`node16`**, or **`bundler`** (with esbuild)      |
 | Decorators         | `experimentalDecorators: true` for `/legacy`                       |
