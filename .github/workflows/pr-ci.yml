@@ -26,6 +26,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build:all
+      - name: Install the packed tarball and run lombok-ts through npx
+        run: pnpm smoke:pack
 
   examples:
     if: github.event.pull_request.head.repo.full_name == github.repository
